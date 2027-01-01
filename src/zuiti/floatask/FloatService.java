@@ -189,12 +189,12 @@ public class FloatService extends Service {
         glass.setStroke(dp(2), Color.rgb(255, 106, 0));
         ballWrap.setBackground(glass);
         ballWrap.setElevation(dp(6));
-        android.widget.ImageView ball = new android.widget.ImageView(this);
-        ball.setImageResource(R.drawable.zuiti_logo);
-        ball.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        android.widget.ImageView ballImg = new android.widget.ImageView(this);
+        ballImg.setImageResource(R.drawable.zuiti_logo);
+        ballImg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         int pad = dp(7);
-        ball.setPadding(pad, pad, pad, pad);
-        ball.setClipToOutline(true);
+        ballImg.setPadding(pad, pad, pad, pad);
+        ballImg.setClipToOutline(true);
         ball.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
@@ -203,7 +203,7 @@ public class FloatService extends Service {
                 outline.setRoundRect(0, 0, w, h, w / 2);
             }
         });
-        ballWrap.addView(ball, new android.widget.FrameLayout.LayoutParams(
+        ballWrap.addView(ballImg, new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
         View ball = ballWrap;
