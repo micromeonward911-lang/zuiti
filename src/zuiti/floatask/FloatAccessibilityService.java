@@ -127,6 +127,17 @@ public class FloatAccessibilityService extends AccessibilityService {
         }
     }
 
+    public static boolean tapAt(int x, int y) {
+        if (instance == null) return false;
+        android.graphics.Path path = new android.graphics.Path();
+        path.moveTo(x, y);
+        android.accessibilityservice.GestureDescription gesture =
+                new android.accessibilityservice.GestureDescription.Builder()
+                        .addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 120))
+                        .build();
+        return instance.dispatchGesture(gesture, null, null);
+    }
+
     public static boolean tapInputBox() {
         if (instance == null) return false;
         for (android.view.accessibility.AccessibilityWindowInfo win : instance.getWindows()) {
