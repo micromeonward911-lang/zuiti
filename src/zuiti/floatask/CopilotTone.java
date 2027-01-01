@@ -181,7 +181,7 @@ public final class CopilotTone {
           .append(" 2=").append(s.levels[2]).append(" 3=").append(s.levels[3])
           .append(" 4=").append(s.levels[4]).append("\n");
         sb.append("每个方向×每个档位都要一行，共").append(s.dirs.length * 5)
-          .append("行，不要跳行不要编号不要多余解释。每格3条按长度分档：候选1=短（一句话、自由发挥）、候选2=中等（50字上下）、候选3=长（100字以内）——长度必须拉开，别全是短句；三条都要口语、接得上话。\n");
+          .append("行，不要跳行不要编号不要多余解释。每格3条按长度分档：候选1=短（一句话、自由发挥）、候选2=中等（50字上下）、候选3=长（写足80-100字，别省字）——长度必须拉开，别全是短句；三条都要口语、接得上话。\n");
         return sb.toString();
     }
 }

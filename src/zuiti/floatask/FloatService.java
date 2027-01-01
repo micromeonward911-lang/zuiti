@@ -478,12 +478,12 @@ public class FloatService extends Service {
         svInner.addView(resultView);
         sv.addView(svInner);
         LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, wide ? dp(420) : dp(160));
+                LinearLayout.LayoutParams.MATCH_PARENT, wide ? LinearLayout.LayoutParams.WRAP_CONTENT : dp(160));
         svLp.topMargin = dp(4);
         sv.setLayoutParams(svLp);
         right.addView(sv);
         candidateSv = sv;
-        candSvFixedH = wide ? dp(420) : dp(160);
+        candSvFixedH = wide ? LinearLayout.LayoutParams.WRAP_CONTENT : dp(160);
 
         TextView goBtn = new TextView(this);
         goBtn.setText("🗣 替我说");
@@ -1305,10 +1305,14 @@ public class FloatService extends Service {
         return row;
     }
 
-    // chips 按面板宽度自动换行：超宽折到下一行，不裁切
+    // chips 按容器实际宽度自动换行：超宽折到下一行，不裁切
     private void wrapChips(final LinearLayout box) {
         box.post(new Runnable() {
             @Override public void run() {
+                if (box.getWidth() <= 0) {
+                    box.postDelayed(this, 120);
+                    return;
+                }
                 if (box.getChildCount() == 0) return;
                 View first = box.getChildAt(0);
                 if (!(first instanceof LinearLayout)) return;
@@ -1317,7 +1321,7 @@ public class FloatService extends Service {
                 for (int i = 0; i < src.getChildCount(); i++) chips.add(src.getChildAt(i));
                 src.removeAllViews();
                 box.removeAllViews();
-                int avail = panelWidthPx > 0 ? panelWidthPx : dp(340);
+                int avail = box.getWidth();
                 LinearLayout cur = null;
                 int x = 0;
                 for (View c : chips) {
