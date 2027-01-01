@@ -76,6 +76,7 @@ public class FloatService extends Service {
     private LinearLayout toneBox;
     private ScrollView toneScroll;
     private TextView toneSummary, toneArrow;
+    private TextView statusView;
     private TextView fireLabelView, fireTicksView;
     private SeekBar fireSeekBar;
     private Button escButton;
@@ -346,122 +347,10 @@ public class FloatService extends Service {
         panel.addView(header);
 
         boolean wide = isLargeDisplay();
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(tabs, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        FrameLayout contentHolder = new FrameLayout(this);
-        panel.addView(contentHolder, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        LinearLayout tabReply = new LinearLayout(this);
-        tabReply.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout tabLink = new LinearLayout(this);
-        tabLink.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout tabFile = new LinearLayout(this);
-        tabFile.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout tabTask = new LinearLayout(this);
-        tabTask.setOrientation(LinearLayout.VERTICAL);
-        contentHolder.addView(tabReply);
-        contentHolder.addView(tabLink);
-        contentHolder.addView(tabFile);
-        contentHolder.addView(tabTask);
-        tabLink.setVisibility(View.GONE);
-        tabFile.setVisibility(View.GONE);
-        tabTask.setVisibility(View.GONE);
-
-        final String[] tabNames = {"回复", "链接", "文件", "任务"};
-        final LinearLayout[] tabViews = {tabReply, tabLink, tabFile, tabTask};
-        for (int ti = 0; ti < 4; ti++) {
-            final int idx = ti;
-            Button tb = new Button(this);
-            tb.setText(tabNames[idx]);
-            tb.setTextSize(11);
-            tb.setAllCaps(false);
-            tb.setTextColor(idx == 0 ? Color.WHITE : Theme.accentText(this));
-            android.graphics.drawable.GradientDrawable tbg = new android.graphics.drawable.GradientDrawable();
-            tbg.setColor(idx == 0 ? Theme.primary() : Color.argb(0, 0, 0, 0));
-            tbg.setCornerRadius(dp(9));
-            tb.setBackground(tbg);
-            tb.setOnClickListener(v -> {
-                for (int k = 0; k < 4; k++) tabViews[k].setVisibility(k == idx ? View.VISIBLE : View.GONE);
-                for (int k = 0; k < 4; k++) {
-                    View tv = tabs.getChildAt(k);
-                    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                    g.setColor(k == idx ? Theme.primary() : Color.argb(0, 0, 0, 0));
-                    g.setCornerRadius(dp(9));
-                    tv.setBackground(g);
-                    ((Button) tv).setTextColor(k == idx ? Color.WHITE : Theme.accentText(this));
-                }
-            });
-            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(38), 1);
-            tb.setPadding(dp(2), dp(4), dp(2), dp(4));
-            tb.setLayoutParams(tlp);
-            tabs.addView(tb);
-        }
-
-        EditText linkEdit = new EditText(this);
-        linkEdit.setHint("粘贴链接，比如视频或文章地址…");
-        linkEdit.setTextColor(Theme.text(this));
-        linkEdit.setHintTextColor(Theme.hint(this));
-        linkEdit.setMinLines(1);
-        linkEdit.setMaxLines(2);
-        android.graphics.drawable.GradientDrawable linkBg = new android.graphics.drawable.GradientDrawable();
-        linkBg.setColor(Theme.fieldBg(this));
-        linkBg.setCornerRadius(dp(10));
-        linkEdit.setBackground(linkBg);
-        linkEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
-        tabLink.addView(linkEdit);
-        TextView linkResult = new TextView(this);
-        linkResult.setTextColor(Theme.text(this));
-        linkResult.setTextSize(12);
-        linkResult.setPadding(dp(4), dp(8), dp(4), dp(4));
-        tabLink.addView(linkResult);
-        LinearLayout linkRow = new LinearLayout(this);
-        linkRow.setOrientation(LinearLayout.HORIZONTAL);
-        tabLink.addView(linkRow);
-        addButton(linkRow, "下载视频", v -> {
-            linkResult.setText("处理中…");
-            ApiClient.get().askText(this, "这个链接帮我处理，能下载或阅读就说结论：" + linkEdit.getText(),
-                    new ApiClient.Callback() {
-                        @Override public void onResult(String t) { linkResult.setText(t); }
-                        @Override public void onError(String t) { linkResult.setText(t); }
-                    });
-        });
-        addButton(linkRow, "读内容", v -> {
-            linkResult.setText("处理中…");
-            ApiClient.get().askText(this, "读这个链接的内容，给我摘要：" + linkEdit.getText(),
-                    new ApiClient.Callback() {
-                        @Override public void onResult(String t) { linkResult.setText(t); }
-                        @Override public void onError(String t) { linkResult.setText(t); }
-                    });
-        });
-
-        TextView fileResult = new TextView(this);
-        fileResult.setTextColor(Theme.text(this));
-        fileResult.setTextSize(12);
-        fileResult.setPadding(dp(4), dp(8), dp(4), dp(4));
-        LinearLayout fileRow = new LinearLayout(this);
-        fileRow.setOrientation(LinearLayout.HORIZONTAL);
-        tabFile.addView(fileRow);
-        addButton(fileRow, "选文件", v -> {
-            Intent it = new Intent(Intent.ACTION_GET_CONTENT);
-            it.setType("*/*");
-            startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            fileResult.setText("选一个文件，读完会显示在这。");
-        });
-        tabFile.addView(fileResult);
-
-        TextView taskResult = new TextView(this);
-        taskResult.setTextColor(Theme.text(this));
-        taskResult.setTextSize(12);
-        taskResult.setPadding(dp(4), dp(8), dp(4), dp(4));
-        taskResult.setText("后台任务会列在这：下载、读文件、长处理。");
-        tabTask.addView(taskResult);
 
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        tabReply.addView(body, new LinearLayout.LayoutParams(
+        panel.addView(body, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         LinearLayout left = new LinearLayout(this);
@@ -471,19 +360,37 @@ public class FloatService extends Service {
         if (!wide) left.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
+        // 输入行：单行输入 + 截图/图库小按钮
+        LinearLayout inputRow = new LinearLayout(this);
+        inputRow.setOrientation(LinearLayout.HORIZONTAL);
+        inputRow.setGravity(Gravity.CENTER_VERTICAL);
         questionEdit = new EditText(this);
         questionEdit.setHint("粘贴文字或输入问题…");
         questionEdit.setTextColor(Theme.text(this));
         questionEdit.setHintTextColor(Theme.hint(this));
+        questionEdit.setTextSize(13);
         android.graphics.drawable.GradientDrawable inputBg = new android.graphics.drawable.GradientDrawable();
         inputBg.setColor(Theme.fieldBg(this));
         inputBg.setCornerRadius(dp(10));
         inputBg.setStroke(dp(1), Theme.fieldStroke(this));
         questionEdit.setBackground(inputBg);
-        questionEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
-        questionEdit.setMinLines(2);
-        questionEdit.setMaxLines(3);
-        left.addView(questionEdit);
+        questionEdit.setPadding(dp(10), dp(7), dp(10), dp(7));
+        questionEdit.setMinLines(1);
+        questionEdit.setMaxLines(2);
+        inputRow.addView(questionEdit, new LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        Button shotBtn = ghostChip(inputRow, "📷截图", v -> requestScreenshot());
+        ((LinearLayout.LayoutParams) shotBtn.getLayoutParams()).leftMargin = dp(6);
+        Button galBtn = ghostChip(inputRow, "🖼图库", v -> requestLatestScreenshot());
+        ((LinearLayout.LayoutParams) galBtn.getLayoutParams()).leftMargin = dp(4);
+        left.addView(inputRow);
+
+        statusView = new TextView(this);
+        statusView.setTextSize(10);
+        statusView.setTextColor(Theme.hint(this));
+        statusView.setPadding(dp(2), dp(4), dp(2), 0);
+        statusView.setVisibility(lastImageBase64 != null ? View.VISIBLE : View.GONE);
+        left.addView(statusView);
 
         LinearLayout thumbRow = new LinearLayout(this);
         thumbRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -493,33 +400,26 @@ public class FloatService extends Service {
         previewView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         android.graphics.drawable.GradientDrawable pvBg = new android.graphics.drawable.GradientDrawable();
         pvBg.setColor(Color.rgb(38, 38, 46));
-        pvBg.setCornerRadius(dp(14));
+        pvBg.setCornerRadius(dp(10));
         previewView.setBackground(pvBg);
         previewView.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(14));
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(10));
             }
         });
         previewView.setClipToOutline(true);
-        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(100), dp(66));
-        pvLp.topMargin = dp(8);
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(72), dp(48));
+        pvLp.topMargin = dp(5);
         previewView.setLayoutParams(pvLp);
         thumbRow.addView(previewView);
         if (lastImageBase64 != null) {
-            addButton(thumbRow, "清除图", v -> clearImage()).setLayoutParams(
-                    new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            Button clr = ghostChip(thumbRow, "✕清除", v -> clearImage());
+            ((LinearLayout.LayoutParams) clr.getLayoutParams()).leftMargin = dp(6);
         }
         left.addView(thumbRow);
 
         buildToneBlock(left);
-
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        left.addView(row);
-        addButton(row, "截图", v -> requestScreenshot());
-        addButton(row, "最新截图", v -> requestLatestScreenshot());
-        addButton(row, "替我说", v -> send(), true);
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
@@ -539,22 +439,39 @@ public class FloatService extends Service {
         svInner.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Theme.text(this));
-        resultView.setTextSize(13);
-        resultView.setPadding(dp(10), dp(10), dp(10), dp(10));
+        resultView.setTextSize(12.5f);
+        resultView.setPadding(dp(8), dp(8), dp(8), dp(8));
         if (lastAnswer.isEmpty()) {
-            resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点替我说。");
+            resultView.setText("候选会出在这里。粘贴文字或截个图，定好调，点替我说。");
             resultView.setTextColor(Theme.hint(this));
         } else {
             resultView.setText(lastAnswer);
         }
         svInner.addView(resultView);
         sv.addView(svInner);
-        right.addView(sv, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(320)));
-        if (!wide) {
-            LinearLayout.LayoutParams svLp = (LinearLayout.LayoutParams) sv.getLayoutParams();
-            svLp.topMargin = dp(8);
-        }
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, wide ? dp(420) : dp(180));
+        svLp.topMargin = dp(6);
+        sv.setLayoutParams(svLp);
+        right.addView(sv);
+
+        Button goBtn = new Button(this);
+        goBtn.setText("🗣 替我说");
+        goBtn.setTextColor(Color.WHITE);
+        goBtn.setTextSize(13.5f);
+        goBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        goBtn.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable gbg = new android.graphics.drawable.GradientDrawable();
+        gbg.setColor(Theme.primary());
+        gbg.setCornerRadius(dp(12));
+        goBtn.setBackground(gbg);
+        goBtn.setPadding(dp(10), dp(8), dp(10), dp(8));
+        goBtn.setOnClickListener(v -> send());
+        LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        goLp.topMargin = dp(5);
+        goBtn.setLayoutParams(goLp);
+        right.addView(goBtn);
 
         int width = isLargeDisplay()
                 ? Math.min(getScreenWidth() - dp(16), dp(720))
@@ -583,6 +500,30 @@ public class FloatService extends Service {
 
     private Button addButton(LinearLayout parent, String text, View.OnClickListener l) {
         return addButton(parent, text, l, false);
+    }
+
+    // 紧凑幽灵小按钮（10.5sp、小内边距），替代老的大块 addButton
+    private Button ghostChip(LinearLayout parent, String text, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(10.5f);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Theme.fieldBg(this));
+        bg.setStroke(dp(1), Theme.fieldStroke(this));
+        bg.setCornerRadius(dp(9));
+        b.setBackground(bg);
+        b.setTextColor(Theme.accentText(this));
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        b.setLayoutParams(lp);
+        parent.addView(b);
+        return b;
     }
 
     private Button addButton(LinearLayout parent, String text, View.OnClickListener l, boolean primary) {
@@ -632,13 +573,17 @@ public class FloatService extends Service {
         if (questionEdit != null && questionEdit.getText().toString().trim().isEmpty()) {
             questionEdit.setText("看懂这张图，帮我生成一句合适的回复，只输出回复内容。");
         }
-        if (resultView != null) resultView.setText(label);
+        if (statusView != null) {
+            statusView.setText(label);
+            statusView.setVisibility(View.VISIBLE);
+        }
     }
 
     private void clearImage() {
         lastImageBitmap = null;
         lastImageBase64 = null;
         if (previewView != null) previewView.setVisibility(View.GONE);
+        if (statusView != null) statusView.setVisibility(View.GONE);
         toast("已清除图片");
     }
 
@@ -922,8 +867,8 @@ public class FloatService extends Service {
             TextView tv = new TextView(this);
             tv.setText((i + 1) + ". " + candidates.get(i));
             tv.setTextColor(i == selectedCandidate ? Color.WHITE : Theme.text(this));
-            tv.setTextSize(13);
-            tv.setPadding(dp(10), dp(8), dp(4), dp(8));
+            tv.setTextSize(12.5f);
+            tv.setPadding(dp(8), dp(6), dp(4), dp(6));
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             row.addView(iconButton(row, "复制", v -> {
                 getSystemService(ClipboardManager.class)
