@@ -267,6 +267,7 @@ public class FloatService extends Service {
                 PixelFormat.TRANSLUCENT);
         backdropView = backdrop;
         wm.addView(backdropView, bdLp);
+
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
@@ -280,7 +281,7 @@ public class FloatService extends Service {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("浮球问答");
+        title.setText("嘴替");
         title.setTextColor(Color.WHITE);
         title.setTextSize(17);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -290,7 +291,29 @@ public class FloatService extends Service {
         status.setTextColor(Color.rgb(52, 211, 153));
         status.setTextSize(12);
         header.addView(status);
+        Button closeBtn = new Button(this);
+        closeBtn.setText("×");
+        closeBtn.setTextColor(Color.argb(150, 255, 255, 255));
+        closeBtn.setBackground(null);
+        closeBtn.setOnClickListener(v -> {
+            remove(panelView);
+            if (backdropView != null) { try { wm.removeView(backdropView); } catch (Exception ignored) {} backdropView = null; }
+        });
+        header.addView(closeBtn);
         panel.addView(header);
+
+        boolean wide = isLargeDisplay();
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        panel.addView(body, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        body.addView(left, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT,
+                wide ? 1 : 0));
+        if (!wide) left.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         questionEdit = new EditText(this);
         questionEdit.setHint("粘贴文字或输入问题…");
@@ -304,10 +327,13 @@ public class FloatService extends Service {
         questionEdit.setPadding(dp(12), dp(10), dp(12), dp(10));
         questionEdit.setMinLines(2);
         questionEdit.setMaxLines(3);
-        panel.addView(questionEdit);
+        left.addView(questionEdit);
 
+        LinearLayout thumbRow = new LinearLayout(this);
+        thumbRow.setOrientation(LinearLayout.HORIZONTAL);
+        thumbRow.setGravity(Gravity.CENTER_VERTICAL);
         previewView = new ImageView(this);
-        previewView.setVisibility(View.GONE);
+        previewView.setVisibility(lastImageBase64 != null ? View.VISIBLE : View.GONE);
         previewView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         android.graphics.drawable.GradientDrawable pvBg = new android.graphics.drawable.GradientDrawable();
         pvBg.setColor(Color.rgb(38, 38, 46));
@@ -320,80 +346,37 @@ public class FloatService extends Service {
             }
         });
         previewView.setClipToOutline(true);
-        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(180));
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(120), dp(80));
         pvLp.topMargin = dp(8);
         previewView.setLayoutParams(pvLp);
-        panel.addView(previewView);
+        thumbRow.addView(previewView);
+        if (lastImageBase64 != null) {
+            addButton(thumbRow, "清除图", v -> clearImage()).setLayoutParams(
+                    new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        left.addView(thumbRow);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(row);
-        Button paste = addButton(row, "粘贴", v -> {
-            ClipboardManager cm = getSystemService(ClipboardManager.class);
-            ClipData clip = cm.getPrimaryClip();
-            if (clip != null && clip.getItemCount() > 0 && clip.getItemAt(0).getText() != null) {
-                questionEdit.setText(clip.getItemAt(0).getText());
-            } else {
-                toast("剪贴板是空的");
-            }
-        });
-        Button shot = addButton(row, "截图", v -> requestScreenshot());
-        Button send = addButton(row, "替我说", v -> send(), true);
-        Button copy = addButton(row, "复制答案", v -> {
-            String answer = selectedAnswer.isEmpty()
-                    ? (resultView != null ? resultView.getText().toString().trim() : "")
-                    : selectedAnswer;
-            if (answer.isEmpty()) {
-                toast("先生成一个答案");
-                return;
-            }
-            getSystemService(ClipboardManager.class)
-                    .setPrimaryClip(ClipData.newPlainText("answer", answer));
-            toast("已复制，面板缩小了，点图标展开");
-            shrinkToChip();
-        });
-        Button close = addButton(row, "关闭", v -> remove(panelView));
+        left.addView(row);
+        addButton(row, "截图", v -> requestScreenshot());
+        addButton(row, "最新截图", v -> requestLatestScreenshot());
+        addButton(row, "替我说", v -> send(), true);
 
-        LinearLayout row2 = new LinearLayout(this);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(row2);
-        addButton(row2, "最新截图", v -> requestLatestScreenshot());
-        addButton(row2, "清除图片", v -> clearImage());
-
-        LinearLayout row3 = new LinearLayout(this);
-        row3.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(row3);
-        addButton(row3, "插入到输入框", v -> {
-            String answer = selectedAnswer.isEmpty()
-                    ? (resultView != null ? resultView.getText().toString().trim() : "")
-                    : selectedAnswer;
-            if (answer.isEmpty()) {
-                toast("先生成一个答案");
-                return;
-            }
-            ClipboardManager cm = getSystemService(ClipboardManager.class);
-            cm.setPrimaryClip(ClipData.newPlainText("answer", answer));
-            remove(panelView);
-            new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                if (FloatAccessibilityService.insertText(answer)) {
-                    toast("已填进输入框，你检查一下再发送");
-                } else if (FloatAccessibilityService.tapInputBox()) {
-                    toast("点了输入框，长按选粘贴就行");
-                } else {
-                    toast("没找到输入框，答案已在剪贴板");
-                    showPanel();
-                }
-            }, 250);
-        });
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        if (wide) {
+            right.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.4f));
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) right.getLayoutParams();
+            lp.leftMargin = dp(12);
+        }
+        body.addView(right);
 
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Color.rgb(20, 20, 24));
-        LinearLayout svInner = new LinearLayout(this);
-        svInner.setOrientation(LinearLayout.VERTICAL);
         candidateBox = new LinearLayout(this);
         candidateBox.setOrientation(LinearLayout.VERTICAL);
-        svInner.addView(candidateBox);
+        sv.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Color.WHITE);
         resultView.setTextSize(14);
@@ -404,13 +387,13 @@ public class FloatService extends Service {
         } else {
             resultView.setText(lastAnswer);
         }
-        svInner.addView(resultView);
-        sv.addView(svInner);
-        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(420));
-        svLp.topMargin = dp(8);
-        sv.setLayoutParams(svLp);
-        panel.addView(sv);
+        sv.addView(resultView);
+        right.addView(sv, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(320)));
+        if (!wide) {
+            LinearLayout.LayoutParams svLp = (LinearLayout.LayoutParams) sv.getLayoutParams();
+            svLp.topMargin = dp(8);
+        }
 
         int width = isLargeDisplay()
                 ? Math.min(getScreenWidth() - dp(16), dp(720))
@@ -428,6 +411,7 @@ public class FloatService extends Service {
                 getResources().getDisplayMetrics().heightPixels - dp(isLargeDisplay() ? 1800 : 1400) - dp(80)));
         panelView = panel;
         wm.addView(panelView, panelParams);
+        showCandidates();
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> pickLatestScreenshot(true), 300);
     }
@@ -754,29 +738,65 @@ public class FloatService extends Service {
         if (resultView != null) resultView.setText("");
         for (int i = 0; i < candidates.size(); i++) {
             final int idx = i;
-            TextView tv = new TextView(this);
-            tv.setText((i + 1) + ". " + candidates.get(i));
-            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(180, 255, 255, 255));
-            tv.setTextSize(14);
-            tv.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
             rowBg.setColor(i == selectedCandidate
                     ? Color.rgb(56, 130, 246) : Color.rgb(32, 32, 40));
             rowBg.setCornerRadius(dp(12));
-            tv.setBackground(rowBg);
+            row.setBackground(rowBg);
+            TextView tv = new TextView(this);
+            tv.setText((i + 1) + ". " + candidates.get(i));
+            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(180, 255, 255, 255));
+            tv.setTextSize(14);
+            tv.setPadding(dp(12), dp(10), dp(4), dp(10));
+            row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            row.addView(iconButton(row, "复制", v -> {
+                getSystemService(ClipboardManager.class)
+                        .setPrimaryClip(ClipData.newPlainText("answer", candidates.get(idx)));
+                toast("已复制，面板缩小了，点图标展开");
+                shrinkToChip();
+            }));
+            row.addView(iconButton(row, "插入", v -> {
+                remove(panelView);
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (FloatAccessibilityService.insertText(candidates.get(idx))) {
+                        toast("已填进输入框，你检查一下再发送");
+                    } else if (FloatAccessibilityService.tapInputBox()) {
+                        toast("点了输入框，长按选粘贴就行");
+                    } else {
+                        toast("没找到输入框，答案已在剪贴板");
+                        showPanel();
+                    }
+                }, 250);
+            }));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = dp(6);
             lp.leftMargin = dp(8);
             lp.rightMargin = dp(8);
-            tv.setLayoutParams(lp);
-            tv.setOnClickListener(v -> {
+            row.setLayoutParams(lp);
+            row.setOnClickListener(v -> {
                 selectedCandidate = idx;
                 selectedAnswer = candidates.get(idx);
                 showCandidates();
             });
-            candidateBox.addView(tv);
+            candidateBox.addView(row);
         }
+    }
+
+    private Button iconButton(LinearLayout parent, String text, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.argb(220, 255, 255, 255));
+        b.setTextSize(11);
+        b.setAllCaps(false);
+        b.setBackground(null);
+        b.setOnClickListener(l);
+        parent.addView(b, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return b;
     }
 
     private void shrinkToChip() {
