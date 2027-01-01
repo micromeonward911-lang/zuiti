@@ -30,7 +30,7 @@ public final class Theme {
     }
 
     public static int panelBg(Context ctx) {
-        return dark(ctx) ? Color.argb(235, 20, 22, 28) : Color.argb(240, 250, 250, 252);
+        return dark(ctx) ? Color.argb(246, 20, 22, 28) : Color.argb(240, 250, 250, 252);
     }
 
     public static int panelStroke(Context ctx) {

@@ -77,6 +77,8 @@ public class FloatService extends Service {
     private ScrollView toneScroll;
     private TextView toneSummary, toneArrow;
     private TextView statusView;
+    private ScrollView candidateSv;
+    private int candSvFixedH;
     private TextView fireLabelView, fireTicksView;
     private SeekBar fireSeekBar;
     private Button escButton;
@@ -319,7 +321,7 @@ public class FloatService extends Service {
         panelBg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         panelBg.setStroke(dp(1), Theme.panelStroke(this));
         panel.setBackground(panelBg);
-        panel.setPadding(dp(12), dp(12), dp(12), dp(12));
+        panel.setPadding(dp(9), dp(9), dp(9), dp(9));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -327,7 +329,7 @@ public class FloatService extends Service {
         TextView title = new TextView(this);
         title.setText("嘴替");
         title.setTextColor(Theme.text(this));
-        title.setTextSize(17);
+        title.setTextSize(15);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         TextView status = new TextView(this);
@@ -374,21 +376,21 @@ public class FloatService extends Service {
         inputBg.setCornerRadius(dp(10));
         inputBg.setStroke(dp(1), Theme.fieldStroke(this));
         questionEdit.setBackground(inputBg);
-        questionEdit.setPadding(dp(10), dp(7), dp(10), dp(7));
+        questionEdit.setPadding(dp(8), dp(5), dp(8), dp(5));
         questionEdit.setMinLines(1);
         questionEdit.setMaxLines(2);
         inputRow.addView(questionEdit, new LinearLayout.LayoutParams(0,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button shotBtn = ghostChip(inputRow, "📷截图", v -> requestScreenshot());
-        ((LinearLayout.LayoutParams) shotBtn.getLayoutParams()).leftMargin = dp(6);
+        ((LinearLayout.LayoutParams) shotBtn.getLayoutParams()).leftMargin = dp(4);
         Button galBtn = ghostChip(inputRow, "🖼图库", v -> requestLatestScreenshot());
-        ((LinearLayout.LayoutParams) galBtn.getLayoutParams()).leftMargin = dp(4);
+        ((LinearLayout.LayoutParams) galBtn.getLayoutParams()).leftMargin = dp(3);
         left.addView(inputRow);
 
         statusView = new TextView(this);
         statusView.setTextSize(10);
         statusView.setTextColor(Theme.hint(this));
-        statusView.setPadding(dp(2), dp(4), dp(2), 0);
+        statusView.setPadding(dp(2), dp(2), dp(2), 0);
         statusView.setVisibility(lastImageBase64 != null ? View.VISIBLE : View.GONE);
         left.addView(statusView);
 
@@ -409,13 +411,13 @@ public class FloatService extends Service {
             }
         });
         previewView.setClipToOutline(true);
-        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(72), dp(48));
-        pvLp.topMargin = dp(5);
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(64), dp(42));
+        pvLp.topMargin = dp(4);
         previewView.setLayoutParams(pvLp);
         thumbRow.addView(previewView);
         if (lastImageBase64 != null) {
             Button clr = ghostChip(thumbRow, "✕清除", v -> clearImage());
-            ((LinearLayout.LayoutParams) clr.getLayoutParams()).leftMargin = dp(6);
+            ((LinearLayout.LayoutParams) clr.getLayoutParams()).leftMargin = dp(4);
         }
         left.addView(thumbRow);
 
@@ -439,8 +441,8 @@ public class FloatService extends Service {
         svInner.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Theme.text(this));
-        resultView.setTextSize(12.5f);
-        resultView.setPadding(dp(8), dp(8), dp(8), dp(8));
+        resultView.setTextSize(12f);
+        resultView.setPadding(dp(6), dp(6), dp(6), dp(6));
         if (lastAnswer.isEmpty()) {
             resultView.setText("候选会出在这里。粘贴文字或截个图，定好调，点替我说。");
             resultView.setTextColor(Theme.hint(this));
@@ -450,26 +452,28 @@ public class FloatService extends Service {
         svInner.addView(resultView);
         sv.addView(svInner);
         LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, wide ? dp(420) : dp(180));
-        svLp.topMargin = dp(6);
+                LinearLayout.LayoutParams.MATCH_PARENT, wide ? dp(420) : dp(160));
+        svLp.topMargin = dp(4);
         sv.setLayoutParams(svLp);
         right.addView(sv);
+        candidateSv = sv;
+        candSvFixedH = wide ? dp(420) : dp(160);
 
         Button goBtn = new Button(this);
         goBtn.setText("🗣 替我说");
         goBtn.setTextColor(Color.WHITE);
-        goBtn.setTextSize(13.5f);
+        goBtn.setTextSize(13f);
         goBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         goBtn.setAllCaps(false);
         android.graphics.drawable.GradientDrawable gbg = new android.graphics.drawable.GradientDrawable();
         gbg.setColor(Theme.primary());
         gbg.setCornerRadius(dp(12));
         goBtn.setBackground(gbg);
-        goBtn.setPadding(dp(10), dp(8), dp(10), dp(8));
+        goBtn.setPadding(dp(10), dp(7), dp(10), dp(7));
         goBtn.setOnClickListener(v -> send());
         LinearLayout.LayoutParams goLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        goLp.topMargin = dp(5);
+        goLp.topMargin = dp(4);
         goBtn.setLayoutParams(goLp);
         right.addView(goBtn);
 
@@ -510,7 +514,7 @@ public class FloatService extends Service {
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        b.setPadding(dp(6), dp(3), dp(6), dp(3));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.fieldBg(this));
         bg.setStroke(dp(1), Theme.fieldStroke(this));
@@ -571,7 +575,7 @@ public class FloatService extends Service {
             previewView.setVisibility(View.VISIBLE);
         }
         if (questionEdit != null && questionEdit.getText().toString().trim().isEmpty()) {
-            questionEdit.setText("看懂这张图，帮我生成一句合适的回复，只输出回复内容。");
+            questionEdit.setText("看懂这张图，生成合适的回复。");
         }
         if (statusView != null) {
             statusView.setText(label);
@@ -847,6 +851,12 @@ public class FloatService extends Service {
     }
 
     private void showCandidates() {
+        if (candidateSv != null) {
+            // 空态时收缩到内容高度，别留一大块空白
+            LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) candidateSv.getLayoutParams();
+            int h = candidates.isEmpty() ? LinearLayout.LayoutParams.WRAP_CONTENT : candSvFixedH;
+            if (p.height != h) { p.height = h; candidateSv.setLayoutParams(p); }
+        }
         if (candidateBox != null) candidateBox.removeAllViews();
         if (candidates.size() <= 1) {
             if (resultView != null) resultView.setText(selectedAnswer);
@@ -867,8 +877,8 @@ public class FloatService extends Service {
             TextView tv = new TextView(this);
             tv.setText((i + 1) + ". " + candidates.get(i));
             tv.setTextColor(i == selectedCandidate ? Color.WHITE : Theme.text(this));
-            tv.setTextSize(12.5f);
-            tv.setPadding(dp(8), dp(6), dp(4), dp(6));
+            tv.setTextSize(12f);
+            tv.setPadding(dp(6), dp(4), dp(4), dp(4));
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             row.addView(iconButton(row, "复制", v -> {
                 getSystemService(ClipboardManager.class)
@@ -891,7 +901,7 @@ public class FloatService extends Service {
             }));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(5);
+            lp.topMargin = dp(3);
             lp.leftMargin = dp(6);
             lp.rightMargin = dp(6);
             row.setLayoutParams(lp);
@@ -988,7 +998,7 @@ public class FloatService extends Service {
         head.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams headLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        headLp.topMargin = dp(10);
+        headLp.topMargin = dp(6);
         TextView label = new TextView(this);
         label.setText("🎛 定调");
         label.setTextColor(Theme.hint(this));
@@ -1021,7 +1031,7 @@ public class FloatService extends Service {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams tsLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                isLargeDisplay() ? dp(360) : dp(240));
+                isLargeDisplay() ? dp(360) : dp(220));
         tsLp.topMargin = dp(2);
         left.addView(toneScroll, tsLp);
 
@@ -1035,7 +1045,7 @@ public class FloatService extends Service {
         fireRow.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams frLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        frLp.topMargin = dp(6);
+        frLp.topMargin = dp(4);
         toneBox.addView(fireRow, frLp);
 
         fireLabelView = new TextView(this);
@@ -1094,9 +1104,9 @@ public class FloatService extends Service {
 
         // 火力行3：档位刻度（当前档橙色加粗）
         fireTicksView = new TextView(this);
-        fireTicksView.setTextSize(9);
+        fireTicksView.setTextSize(8.5f);
         fireTicksView.setTextColor(Theme.hint(this));
-        fireTicksView.setPadding(dp(2), dp(3), dp(2), 0);
+        fireTicksView.setPadding(dp(2), dp(1), dp(2), 0);
         LinearLayout.LayoutParams tkLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         toneBox.addView(fireTicksView, tkLp);
@@ -1121,7 +1131,7 @@ public class FloatService extends Service {
         box.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(4);
+        lp.topMargin = dp(2);
         parent.addView(box, lp);
         return box;
     }
@@ -1167,8 +1177,8 @@ public class FloatService extends Service {
                             android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                             android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
                     clp.leftMargin = 0;
-                    clp.rightMargin = dp(5);
-                    clp.topMargin = dp(2);
+                    clp.rightMargin = dp(4);
+                    clp.topMargin = dp(1);
                     c.setLayoutParams(clp);
                     cur.addView(c);
                     x += w + dp(5);
@@ -1181,11 +1191,11 @@ public class FloatService extends Service {
                         View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextSize(11);
+        b.setTextSize(10.5f);
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        b.setPadding(dp(6), dp(3), dp(6), dp(3));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         if (selected) {
             bg.setColor(hot ? Color.rgb(224, 43, 0) : Theme.primary());
@@ -1209,11 +1219,11 @@ public class FloatService extends Service {
     private Button smallButton(String text, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextSize(11);
+        b.setTextSize(10.5f);
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(8), dp(5), dp(8), dp(5));
+        b.setPadding(dp(6), dp(3), dp(6), dp(3));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.fieldBg(this));
         bg.setStroke(dp(1), Theme.fieldStroke(this));
