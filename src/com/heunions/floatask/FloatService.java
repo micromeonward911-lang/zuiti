@@ -1,0 +1,711 @@
+package com.heunions.floatask;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.pm.ServiceInfo;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+
+public class FloatService extends Service {
+    private static final String CHANNEL = "floatask";
+    private WindowManager wm;
+    private View ballView;
+    private WindowManager.LayoutParams ballParams;
+    private View panelView;
+    private WindowManager.LayoutParams panelParams;
+    private EditText questionEdit;
+    private TextView resultView;
+    private ImageView previewView;
+    private String lastImageBase64;
+    private String lastAnswer = "";
+    private Bitmap lastImageBitmap;
+    private long lastPickedId = -1;
+    private android.database.ContentObserver screenshotObserver;
+
+    private static int captureResultCode = -1;
+    private static Intent captureData;
+    private static Runnable pendingCapture;
+    private static MediaProjection savedMp;
+    private static ImageReader savedReader;
+    private static VirtualDisplay savedVd;
+    private boolean pendingReopen;
+    private boolean pendingRestoreBall;
+
+    public static void setCaptureResult(int code, Intent data) {
+        captureResultCode = code;
+        captureData = data;
+        if (pendingCapture != null) {
+            Runnable r = pendingCapture;
+            pendingCapture = null;
+            new Handler(Looper.getMainLooper()).postDelayed(r, 150);
+        }
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) { return null; }
+
+    private final android.os.Handler a11yWatchdog = new android.os.Handler(Looper.getMainLooper());
+    private final Runnable a11yCheck = new Runnable() {
+        @Override public void run() {
+            ensureAccessibilityEnabled();
+            a11yWatchdog.postDelayed(this, 5000);
+        }
+    };
+
+    private void ensureAccessibilityEnabled() {
+        try {
+            String current = android.provider.Settings.Secure.getString(
+                    getContentResolver(), "enabled_accessibility_services");
+            String want = getPackageName() + "/.FloatAccessibilityService";
+            if (current == null || !current.contains("FloatAccessibilityService")) {
+                android.provider.Settings.Secure.putString(
+                        getContentResolver(), "enabled_accessibility_services", want);
+                android.provider.Settings.Secure.putInt(
+                        getContentResolver(), "accessibility_enabled", 1);
+                android.util.Log.i("FloatAsk", "a11y re-asserted");
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(1, buildNotification(),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(1, buildNotification());
+        }
+        screenshotObserver = new android.database.ContentObserver(new Handler(Looper.getMainLooper())) {
+            @Override public void onChange(boolean selfChange) {
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (panelView != null) pickLatestScreenshot(true);
+                }, 800);
+            }
+        };
+        getContentResolver().registerContentObserver(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, screenshotObserver);
+        ensureAccessibilityEnabled();
+        a11yWatchdog.postDelayed(a11yCheck, 5000);
+        showBall();
+    }
+
+    @Override
+    public void onDestroy() {
+        a11yWatchdog.removeCallbacksAndMessages(null);
+        if (screenshotObserver != null) {
+            getContentResolver().unregisterContentObserver(screenshotObserver);
+        }
+        remove(panelView);
+        remove(ballView);
+        super.onDestroy();
+    }
+
+    private Notification buildNotification() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "浮球问答", NotificationManager.IMPORTANCE_LOW);
+            getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        }
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this);
+        return b.setContentTitle("浮球问答运行中").setContentText("点浮球提问").setSmallIcon(android.R.drawable.ic_menu_info_details).build();
+    }
+
+    private boolean isLargeDisplay() {
+        return getResources().getDisplayMetrics().widthPixels >= 2000;
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (ballView != null) {
+            ballParams.x = getScreenWidth() - dp(64) - dp(12);
+            ballParams.y = Math.min(ballParams.y, getResources().getDisplayMetrics().heightPixels - dp(64) - dp(12));
+            try { wm.updateViewLayout(ballView, ballParams); } catch (Exception ignored) {}
+        }
+        if (panelView != null) {
+            remove(panelView);
+            showPanel();
+        }
+    }
+
+    private void showBall() {
+        Button ball = new Button(this);
+        ball.setText("AI");
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(56, 130, 246), Color.rgb(139, 92, 246)});
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setStroke(dp(2), Color.argb(80, 255, 255, 255));
+        ball.setBackground(bg);
+        ball.setTextColor(Color.WHITE);
+        ball.setTextSize(18);
+        ball.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        ball.setShadowLayer(dp(10), 0, dp(4), Color.argb(120, 0, 0, 0));
+        int size = dp(64);
+        ballParams = new WindowManager.LayoutParams(
+                size, size,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        ballParams.gravity = Gravity.TOP | Gravity.START;
+        ballParams.x = getScreenWidth() - size - dp(12);
+        ballParams.y = dp(200);
+        ball.setOnTouchListener(new View.OnTouchListener() {
+            private int startX, startY, downX, downY;
+            private long downTime;
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        startX = ballParams.x; startY = ballParams.y;
+                        downX = (int) e.getRawX(); downY = (int) e.getRawY();
+                        downTime = System.currentTimeMillis();
+                        return true;
+                    case MotionEvent.ACTION_MOVE: {
+                        ballParams.x = startX + (int) (e.getRawX() - downX);
+                        ballParams.y = Math.max(0, startY + (int) (e.getRawY() - downY));
+                        wm.updateViewLayout(ballView, ballParams);
+                        return true;
+                    }
+                    case MotionEvent.ACTION_UP: {
+                        boolean tap = Math.abs(e.getRawX() - downX) < dp(12)
+                                && Math.abs(e.getRawY() - downY) < dp(12)
+                                && System.currentTimeMillis() - downTime < 400;
+                        if (tap) togglePanel();
+                        return true;
+                    }
+                }
+                return false;
+            }
+        });
+        ballView = ball;
+        wm.addView(ballView, ballParams);
+    }
+
+    private void togglePanel() {
+        android.util.Log.i("FloatAsk", "togglePanel: panelView=" + (panelView != null));
+        if (panelView != null) {
+            remove(panelView);
+        } else {
+            showPanel();
+        }
+    }
+
+    private void showPanel() {
+        if (panelView != null) {
+            try { wm.removeView(panelView); } catch (Exception ignored) {}
+            panelView = null;
+        }
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
+        panelBg.setColor(Color.rgb(24, 24, 30));
+        panelBg.setCornerRadius(dp(24));
+        panelBg.setStroke(dp(1), Color.argb(60, 255, 255, 255));
+        panel.setBackground(panelBg);
+        panel.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = new TextView(this);
+        title.setText("浮球问答");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(17);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        header.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        TextView status = new TextView(this);
+        status.setText("● 8080");
+        status.setTextColor(Color.rgb(52, 211, 153));
+        status.setTextSize(12);
+        header.addView(status);
+        panel.addView(header);
+
+        questionEdit = new EditText(this);
+        questionEdit.setHint("粘贴文字或输入问题…");
+        questionEdit.setTextColor(Color.WHITE);
+        questionEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
+        android.graphics.drawable.GradientDrawable inputBg = new android.graphics.drawable.GradientDrawable();
+        inputBg.setColor(Color.rgb(38, 38, 46));
+        inputBg.setCornerRadius(dp(14));
+        inputBg.setStroke(dp(1), Color.argb(40, 255, 255, 255));
+        questionEdit.setBackground(inputBg);
+        questionEdit.setPadding(dp(12), dp(10), dp(12), dp(10));
+        questionEdit.setMinLines(2);
+        questionEdit.setMaxLines(3);
+        panel.addView(questionEdit);
+
+        previewView = new ImageView(this);
+        previewView.setVisibility(View.GONE);
+        previewView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        android.graphics.drawable.GradientDrawable pvBg = new android.graphics.drawable.GradientDrawable();
+        pvBg.setColor(Color.rgb(38, 38, 46));
+        pvBg.setCornerRadius(dp(14));
+        previewView.setBackground(pvBg);
+        previewView.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(14));
+            }
+        });
+        previewView.setClipToOutline(true);
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(180));
+        pvLp.topMargin = dp(8);
+        previewView.setLayoutParams(pvLp);
+        panel.addView(previewView);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        panel.addView(row);
+        Button paste = addButton(row, "粘贴", v -> {
+            ClipboardManager cm = getSystemService(ClipboardManager.class);
+            ClipData clip = cm.getPrimaryClip();
+            if (clip != null && clip.getItemCount() > 0 && clip.getItemAt(0).getText() != null) {
+                questionEdit.setText(clip.getItemAt(0).getText());
+            } else {
+                toast("剪贴板是空的");
+            }
+        });
+        Button shot = addButton(row, "截图", v -> requestScreenshot());
+        Button send = addButton(row, "发送", v -> send(), true);
+        Button copy = addButton(row, "复制答案", v -> {
+            if (resultView != null && resultView.getText().length() > 0) {
+                getSystemService(ClipboardManager.class)
+                        .setPrimaryClip(ClipData.newPlainText("answer", resultView.getText()));
+                toast("答案已复制");
+            }
+        });
+        Button close = addButton(row, "关闭", v -> remove(panelView));
+
+        LinearLayout row2 = new LinearLayout(this);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        panel.addView(row2);
+        addButton(row2, "最新截图", v -> requestLatestScreenshot());
+        addButton(row2, "清除图片", v -> clearImage());
+
+        LinearLayout row3 = new LinearLayout(this);
+        row3.setOrientation(LinearLayout.HORIZONTAL);
+        panel.addView(row3);
+        addButton(row3, "插入到输入框", v -> {
+            String answer = resultView != null ? resultView.getText().toString().trim() : "";
+            if (answer.isEmpty()) {
+                toast("先生成一个答案");
+                return;
+            }
+            ClipboardManager cm = getSystemService(ClipboardManager.class);
+            cm.setPrimaryClip(ClipData.newPlainText("answer", answer));
+            remove(panelView);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (FloatAccessibilityService.insertText(answer)) {
+                    toast("已填进输入框，你检查一下再发送");
+                } else if (FloatAccessibilityService.tapInputBox()) {
+                    toast("点了输入框，长按选粘贴就行");
+                } else {
+                    toast("没找到输入框，答案已在剪贴板");
+                    showPanel();
+                }
+            }, 250);
+        });
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(Color.rgb(20, 20, 24));
+        resultView = new TextView(this);
+        resultView.setTextColor(Color.WHITE);
+        resultView.setTextSize(14);
+        resultView.setPadding(dp(12), dp(12), dp(12), dp(12));
+        if (lastAnswer.isEmpty()) {
+            resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点发送。");
+            resultView.setTextColor(Color.argb(140, 255, 255, 255));
+        } else {
+            resultView.setText(lastAnswer);
+        }
+        sv.addView(resultView);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(420));
+        svLp.topMargin = dp(8);
+        sv.setLayoutParams(svLp);
+        panel.addView(sv);
+
+        int width = isLargeDisplay()
+                ? Math.min(getScreenWidth() - dp(16), dp(720))
+                : Math.min(getScreenWidth() - dp(16), dp(560));
+        panelParams = new WindowManager.LayoutParams(
+                width, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT);
+        panelParams.gravity = Gravity.TOP | Gravity.START;
+        panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        int px = Math.max(0, Math.min(ballParams.x - width / 2, getScreenWidth() - width - dp(8)));
+        panelParams.x = px;
+        panelParams.y = Math.max(dp(80), Math.min(ballParams.y + dp(72),
+                getResources().getDisplayMetrics().heightPixels - dp(isLargeDisplay() ? 1800 : 1400) - dp(80)));
+        panelView = panel;
+        wm.addView(panelView, panelParams);
+        new Handler(Looper.getMainLooper()).postDelayed(
+                () -> pickLatestScreenshot(true), 300);
+    }
+
+    private Button addButton(LinearLayout parent, String text, View.OnClickListener l) {
+        return addButton(parent, text, l, false);
+    }
+
+    private Button addButton(LinearLayout parent, String text, View.OnClickListener l, boolean primary) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextColor(Color.WHITE);
+        b.setTextSize(13);
+        b.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        if (primary) {
+            bg.setColors(new int[]{Color.rgb(56, 130, 246), Color.rgb(139, 92, 246)});
+            bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT);
+        } else {
+            bg.setColor(Color.rgb(38, 38, 46));
+            bg.setStroke(dp(1), Color.argb(50, 255, 255, 255));
+        }
+        bg.setCornerRadius(dp(12));
+        b.setBackground(bg);
+        b.setPadding(dp(4), dp(10), dp(4), dp(10));
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        lp.topMargin = dp(8);
+        lp.leftMargin = dp(3);
+        lp.rightMargin = dp(3);
+        b.setLayoutParams(lp);
+        parent.addView(b);
+        return b;
+    }
+
+    private void showImagePreview(Bitmap bmp, String label) {
+        android.util.Log.i("FloatAsk", "showImagePreview: pendingReopen=" + pendingReopen
+                + " preview=" + (previewView != null));
+        lastImageBitmap = bmp;
+        lastImageBase64 = bitmapToBase64Jpeg(bmp);
+        if (pendingReopen) {
+            pendingReopen = false;
+            showPanel();
+        }
+        if (pendingRestoreBall) {
+            pendingRestoreBall = false;
+            showBall();
+        }
+        if (previewView != null) {
+            previewView.setImageBitmap(bmp);
+            previewView.setVisibility(View.VISIBLE);
+        }
+        if (questionEdit != null && questionEdit.getText().toString().trim().isEmpty()) {
+            questionEdit.setText("看懂这张图，帮我生成一句合适的回复，只输出回复内容。");
+        }
+        if (resultView != null) resultView.setText(label);
+    }
+
+    private void clearImage() {
+        lastImageBitmap = null;
+        lastImageBase64 = null;
+        if (previewView != null) previewView.setVisibility(View.GONE);
+        toast("已清除图片");
+    }
+
+    private void requestLatestScreenshot() {
+        String perm = Build.VERSION.SDK_INT >= 33
+                ? Manifest.permission.READ_MEDIA_IMAGES
+                : Manifest.permission.READ_EXTERNAL_STORAGE;
+        if (checkSelfPermission(perm) == PackageManager.PERMISSION_GRANTED) {
+            pickLatestScreenshot();
+        } else {
+            startActivity(new Intent(this, PermissionActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            new Handler(Looper.getMainLooper()).postDelayed(this::pickLatestScreenshot, 900);
+        }
+    }
+
+    private void pickLatestScreenshot() {
+        pickLatestScreenshot(false);
+    }
+
+    private void pickLatestScreenshot(boolean auto) {
+        try {
+            String[] proj = {
+                    MediaStore.Images.Media._ID,
+                    MediaStore.Images.Media.DISPLAY_NAME,
+                    MediaStore.Images.Media.DATA,
+                    MediaStore.Images.Media.DATE_ADDED
+            };
+            android.database.Cursor cur = getContentResolver().query(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, proj, null, null,
+                    MediaStore.Images.Media.DATE_ADDED + " DESC");
+            if (cur == null) { toast("没找到截图"); return; }
+            android.net.Uri best = null;
+            String bestName = "";
+            while (cur.moveToNext()) {
+                int idIdx = cur.getColumnIndex(MediaStore.Images.Media._ID);
+                int nameIdx = cur.getColumnIndex(MediaStore.Images.Media.DISPLAY_NAME);
+                int dataIdx = cur.getColumnIndex(MediaStore.Images.Media.DATA);
+                String name = nameIdx >= 0 ? cur.getString(nameIdx) : "";
+                String path = dataIdx >= 0 ? cur.getString(dataIdx) : "";
+                String hay = ((name == null ? "" : name) + " " + (path == null ? "" : path)).toLowerCase();
+                if (hay.contains("screenshot") || hay.contains("截屏") || hay.contains("截圖") || hay.contains("截图")) {
+                    long id = idIdx >= 0 ? cur.getLong(idIdx) : -1;
+                    if (id >= 0) {
+                        if (auto && id == lastPickedId) return;
+                        best = android.content.ContentUris.withAppendedId(
+                                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+                        bestName = name;
+                        lastPickedId = id;
+                        break;
+                    }
+                }
+            }
+            cur.close();
+            if (best == null) { toast("图库里没找到截图"); return; }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            try (InputStream in = getContentResolver().openInputStream(best)) {
+                BitmapFactory.decodeStream(in, null, opts);
+            }
+            if (opts.outWidth <= 0) { toast("这张图读不出来"); return; }
+            int sample = 1;
+            while (opts.outWidth / sample > 1280 || opts.outHeight / sample > 2560) sample *= 2;
+            BitmapFactory.Options decode = new BitmapFactory.Options();
+            decode.inSampleSize = sample;
+            Bitmap bmp;
+            try (InputStream in = getContentResolver().openInputStream(best)) {
+                bmp = BitmapFactory.decodeStream(in, null, decode);
+            }
+            if (bmp == null) { toast("这张图读不出来"); return; }
+            showImagePreview(bmp, "已附最新截图：" + bestName);
+        } catch (Exception e) {
+            toast("找截图出错：" + e.getMessage());
+        }
+    }
+
+    private void requestScreenshot() {
+        android.util.Log.i("FloatAsk", "requestScreenshot: panel=" + (panelView != null));
+        if (panelView != null) {
+            remove(panelView);
+            pendingReopen = true;
+        }
+        if (ballView != null) {
+            remove(ballView);
+            pendingRestoreBall = true;
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() ->
+                FloatAccessibilityService.capture(new FloatAccessibilityService.ShotCallback() {
+            @Override public void onShot(android.graphics.Bitmap bmp) {
+                android.util.Log.i("FloatAsk", "onShot: bitmap=" + (bmp != null));
+                saveToGallery(bmp);
+                pickLatestScreenshot();
+            }
+
+            @Override public void onError(String msg) {
+                android.util.Log.i("FloatAsk", "onError: " + msg);
+                pendingReopen = false;
+                pendingRestoreBall = false;
+                if (panelView == null) showPanel();
+                if (ballView == null) showBall();
+                toast(msg);
+            }
+        }), 100);
+    }
+
+    private void doScreenshot() {
+        try {
+            if (panelView != null) {
+                remove(panelView);
+                pendingReopen = true;
+            }
+            if (ballView != null) {
+                remove(ballView);
+                pendingRestoreBall = true;
+            }
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(1, buildNotification(),
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            }
+            if (savedReader == null || savedVd == null) {
+                MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+                MediaProjection mp = mpm.getMediaProjection(captureResultCode, captureData);
+                if (mp == null) {
+                    toast("授权没拿到，再点一次截图");
+                    return;
+                }
+                savedMp = mp;
+                mp.registerCallback(new MediaProjection.Callback() {
+                    @Override public void onStop() {
+                        savedMp = null;
+                        savedReader = null;
+                        savedVd = null;
+                    }
+                }, new Handler(Looper.getMainLooper()));
+                DisplayMetrics dm = getResources().getDisplayMetrics();
+                savedReader = ImageReader.newInstance(dm.widthPixels, dm.heightPixels,
+                        PixelFormat.RGBA_8888, 2);
+                savedVd = mp.createVirtualDisplay("floatask", dm.widthPixels, dm.heightPixels,
+                        dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                        savedReader.getSurface(), null, null);
+            }
+            new Handler(Looper.getMainLooper()).postDelayed(() -> grab(0), 350);
+        } catch (Exception e) {
+            pendingReopen = false;
+            pendingRestoreBall = false;
+            if (panelView == null) showPanel();
+            if (ballView == null) showBall();
+            toast("截图出错：" + e.getMessage());
+        }
+    }
+
+    private void grab(int attempt) {
+        try {
+            if (savedReader == null) { toast("截图通道断了，再点一次截图"); return; }
+            Image img = savedReader.acquireLatestImage();
+            if (img == null && attempt < 3) {
+                new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> grab(attempt + 1), 250);
+                return;
+            }
+            if (img == null) {
+                pendingReopen = false;
+                pendingRestoreBall = false;
+                if (panelView == null) showPanel();
+                if (ballView == null) showBall();
+                toast("截图失败，再点一次截图");
+                return;
+            }
+            Bitmap bmp = imageToBitmap(img);
+            img.close();
+            saveToGallery(bmp);
+            pickLatestScreenshot();
+        } catch (Exception e) {
+            toast("截图出错：" + e.getMessage());
+        }
+    }
+
+    private void saveToGallery(Bitmap bmp) {
+        try {
+            android.content.ContentValues values = new android.content.ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME,
+                    "Screenshot_" + System.currentTimeMillis() + ".png");
+            values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+            if (Build.VERSION.SDK_INT >= 29) {
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Screenshots");
+            }
+            android.net.Uri uri = getContentResolver().insert(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri != null) {
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 90, out);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static Bitmap imageToBitmap(Image image) {
+        Image.Plane plane = image.getPlanes()[0];
+        int pixelStride = plane.getPixelStride();
+        int rowStride = plane.getRowStride();
+        int rowPadding = rowStride - pixelStride * image.getWidth();
+        Bitmap bmp = Bitmap.createBitmap(image.getWidth() + rowPadding / pixelStride,
+                image.getHeight(), Bitmap.Config.ARGB_8888);
+        ByteBuffer buffer = plane.getBuffer();
+        bmp.copyPixelsFromBuffer(buffer);
+        if (rowPadding == 0) return bmp;
+        return Bitmap.createBitmap(bmp, 0, 0, image.getWidth(), image.getHeight());
+    }
+
+    private static String bitmapToBase64Jpeg(Bitmap bmp) {
+        Bitmap scaled = bmp;
+        if (bmp.getWidth() > 1280) {
+            int nh = bmp.getHeight() * 1280 / bmp.getWidth();
+            scaled = Bitmap.createScaledBitmap(bmp, 1280, nh, true);
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        scaled.compress(Bitmap.CompressFormat.JPEG, 70, out);
+        return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
+    private void send() {
+        String q = questionEdit.getText().toString().trim();
+        if (lastImageBase64 != null) {
+            resultView.setText("回答中…");
+            ApiClient.get().askImage(this, q, lastImageBase64, new ApiClient.Callback() {
+                @Override public void onResult(String text) { lastAnswer = text; resultView.setText(text); }
+                @Override public void onError(String text) { lastAnswer = text; resultView.setText(text); }
+            });
+        } else if (!q.isEmpty()) {
+            resultView.setText("回答中…");
+            ApiClient.get().askText(this, q, new ApiClient.Callback() {
+                @Override public void onResult(String text) { lastAnswer = text; resultView.setText(text); }
+                @Override public void onError(String text) { lastAnswer = text; resultView.setText(text); }
+            });
+        } else {
+            toast("先粘贴文字，或者点截图");
+        }
+    }
+
+    private void remove(View v) {
+        if (v != null) {
+            try { wm.removeView(v); } catch (Exception ignored) {}
+            if (v == panelView) panelView = null;
+            if (v == ballView) ballView = null;
+        }
+    }
+
+    private void toast(String s) {
+        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+    }
+
+    private int getScreenWidth() {
+        return getResources().getDisplayMetrics().widthPixels;
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}

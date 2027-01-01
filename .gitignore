@@ -1,0 +1,17 @@
+# build outputs
+build/
+gen/
+classes/
+dex/
+unz/
+res.zip
+sources.txt
+unsigned.apk
+app-unsigned.apk
+app-aligned.apk
+app-aligned.apk.idsig
+FloatAsk.apk
+debug.keystore
+*.class
+__pycache__/
+.DS_Store
