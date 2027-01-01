@@ -339,7 +339,7 @@ public class FloatService extends Service {
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         panel.addView(tabs, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        LinearLayout contentHolder = new FrameLayout(this);
+        FrameLayout contentHolder = new FrameLayout(this);
         panel.addView(contentHolder, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
