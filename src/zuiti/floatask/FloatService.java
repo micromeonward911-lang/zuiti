@@ -195,7 +195,7 @@ public class FloatService extends Service {
         int pad = dp(7);
         ballImg.setPadding(pad, pad, pad, pad);
         ballImg.setClipToOutline(true);
-        ball.setOutlineProvider(new ViewOutlineProvider() {
+        ballImg.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
                 int w = view.getWidth() - view.getPaddingLeft() - view.getPaddingRight();
