@@ -13,7 +13,7 @@ public final class Theme {
 
     public static String mode(Context ctx) {
         return ctx.getSharedPreferences(Config.PREFS, Context.MODE_PRIVATE)
-                .getString("theme", AUTO);
+                .getString("theme", DARK);
     }
 
     public static void setMode(Context ctx, String m) {
