@@ -72,7 +72,6 @@ public class FloatService extends Service {
     private static VirtualDisplay savedVd;
     private boolean pendingReopen;
     private boolean pendingRestoreBall;
-    private boolean pendingAgentShow;
 
     public static void setCaptureResult(int code, Intent data) {
         captureResultCode = code;
@@ -352,18 +351,6 @@ public class FloatService extends Service {
                     showPanel();
                 }
             }, 250);
-        });
-
-        LinearLayout row4 = new LinearLayout(this);
-        row4.setOrientation(LinearLayout.HORIZONTAL);
-        panel.addView(row4);
-        addButton(row4, "执行目标", v -> {
-            String goal = questionEdit != null ? questionEdit.getText().toString().trim() : "";
-            if (goal.isEmpty()) {
-                toast("先输入目标，比如：打开微信回阿伟");
-                return;
-            }
-            runAgent(goal, 0);
         });
 
         ScrollView sv = new ScrollView(this);
@@ -681,87 +668,6 @@ public class FloatService extends Service {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         scaled.compress(Bitmap.CompressFormat.JPEG, 70, out);
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
-    }
-
-    private void agentLog(String msg) {
-        lastAnswer = msg;
-        toast(msg);
-    }
-
-    private void runAgent(String goal, int step) {
-        if (step == 0) {
-            if (panelView != null) {
-                remove(panelView);
-                pendingAgentShow = true;
-            }
-            if (ballView != null) {
-                remove(ballView);
-                pendingRestoreBall = true;
-            }
-        }
-        agentLog("执行中… 第" + (step + 1) + "步");
-        FloatAccessibilityService.capture(new FloatAccessibilityService.ShotCallback() {
-            @Override public void onShot(android.graphics.Bitmap bmp) {
-                String b64 = bitmapToBase64Jpeg(bmp);
-                String prompt = "目标：" + goal + "\n看这张截图决定下一步。只输出JSON："
-                        + "{\"action\":\"tap\",\"x\":0-100,\"y\":0-100} 点屏幕坐标百分比；"
-                        + "{\"action\":\"type\",\"text\":\"要输入的文字\"}；"
-                        + "{\"action\":\"done\"} 目标完成。";
-                ApiClient.get().askImage(FloatService.this, prompt, b64, new ApiClient.Callback() {
-                    @Override public void onResult(String text) { handleAgent(goal, step, text); }
-                    @Override public void onError(String text) { agentLog(text); }
-                });
-            }
-            @Override public void onError(String msg) { agentLog(msg); }
-        });
-    }
-
-    private void handleAgent(String goal, int step, String reply) {
-        try {
-            int s = reply.indexOf('{');
-            int e = reply.lastIndexOf('}');
-            if (s < 0 || e <= s) throw new Exception("没有JSON");
-            org.json.JSONObject o = new org.json.JSONObject(reply.substring(s, e + 1));
-            String action = o.optString("action", "");
-            if ("done".equals(action)) {
-                finishAgent(goal);
-                return;
-            }
-            if ("tap".equals(action)) {
-                int x = (int) (o.optDouble("x", 50) / 100 * getScreenWidth());
-                int y = (int) (o.optDouble("y", 50) / 100 * getResources().getDisplayMetrics().heightPixels);
-                FloatAccessibilityService.tapAt(x, y);
-                agentLog("点了 (" + x + "," + y + ")，继续…");
-            } else if ("type".equals(action)) {
-                FloatAccessibilityService.insertText(o.optString("text", ""));
-                agentLog("填了字，继续…");
-            } else {
-                agentLog("看不懂动作：" + reply);
-                finishAgent(goal);
-                return;
-            }
-            if (step >= 7) {
-                finishAgent("到上限8步，停了。目标：" + goal);
-                return;
-            }
-            new Handler(Looper.getMainLooper()).postDelayed(() -> runAgent(goal, step + 1), 1200);
-        } catch (Exception e) {
-            agentLog("解析出错：" + e.getMessage());
-            finishAgent(goal);
-        }
-    }
-
-    private void finishAgent(String note) {
-        if (pendingAgentShow) {
-            pendingAgentShow = false;
-            if (panelView == null) showPanel();
-        }
-        if (pendingRestoreBall) {
-            pendingRestoreBall = false;
-            if (ballView == null) showBall();
-        }
-        lastAnswer = note;
-        if (resultView != null) resultView.setText(note);
     }
 
     private void send() {
