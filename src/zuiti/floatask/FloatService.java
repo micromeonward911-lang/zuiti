@@ -40,7 +40,9 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -70,6 +72,14 @@ public class FloatService extends Service {
     private Bitmap lastImageBitmap;
     private long lastPickedId = -1;
     private android.database.ContentObserver screenshotObserver;
+    private LinearLayout toneSceneRow, toneDirRow, toneStyleRow;
+    private LinearLayout toneBox;
+    private ScrollView toneScroll;
+    private TextView toneSummary, toneArrow;
+    private TextView fireLabelView, fireTicksView;
+    private SeekBar fireSeekBar;
+    private Button escButton;
+    private int panelWidthPx = 0;
 
     private static int captureResultCode = -1;
     private static Intent captureData;
@@ -304,7 +314,8 @@ public class FloatService extends Service {
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
         panelBg.setColor(Theme.panelBg(this));
-        panelBg.setCornerRadius(dp(18));
+        float r = dp(20);
+        panelBg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         panelBg.setStroke(dp(1), Theme.panelStroke(this));
         panel.setBackground(panelBg);
         panel.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -501,6 +512,8 @@ public class FloatService extends Service {
         }
         left.addView(thumbRow);
 
+        buildToneBlock(left);
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         left.addView(row);
@@ -545,18 +558,16 @@ public class FloatService extends Service {
 
         int width = isLargeDisplay()
                 ? Math.min(getScreenWidth() - dp(16), dp(720))
-                : Math.min(getScreenWidth() - dp(16), dp(560));
+                : getScreenWidth() - dp(16);
         panelParams = new WindowManager.LayoutParams(
                 width, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
-        panelParams.gravity = Gravity.TOP | Gravity.START;
+        panelParams.gravity = Gravity.BOTTOM | Gravity.START;
         panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-        int px = Math.max(0, Math.min(ballParams.x - width / 2, getScreenWidth() - width - dp(8)));
-        panelParams.x = px;
-        panelParams.y = Math.max(dp(80), Math.min(ballParams.y + dp(72),
-                getResources().getDisplayMetrics().heightPixels - dp(isLargeDisplay() ? 1800 : 1400) - dp(80)));
+        panelParams.x = Math.max(0, (getScreenWidth() - width) / 2);
+        panelParams.y = dp(8);
         panelView = panel;
         wm.addView(panelView, panelParams);
         showCandidates();
@@ -850,16 +861,23 @@ public class FloatService extends Service {
 
     private void send() {
         String q = questionEdit.getText().toString().trim();
+        if (CopilotTone.esc(this) && CopilotTone.level(this) < 4) {
+            CopilotTone.setLevel(this, CopilotTone.level(this) + 1);
+            updateFire();
+            toast("🔥 自动升档 → "
+                    + CopilotTone.byKey(CopilotTone.sceneKey(this)).levels[CopilotTone.level(this)]);
+        }
+        String sys = CopilotTone.systemPrompt(this);
         String suffix = "\n生成3条候选回复，每条单独一行，不要编号不要多余解释。";
         if (lastImageBase64 != null) {
             resultView.setText("回答中…");
-            ApiClient.get().askImage(this, q + suffix, lastImageBase64, new ApiClient.Callback() {
+            ApiClient.get().askImage(this, sys, q + suffix, lastImageBase64, new ApiClient.Callback() {
                 @Override public void onResult(String text) { onCandidates(text); }
                 @Override public void onError(String text) { resultView.setText(text); }
             });
         } else if (!q.isEmpty()) {
             resultView.setText("回答中…");
-            ApiClient.get().askText(this, q + suffix, new ApiClient.Callback() {
+            ApiClient.get().askText(this, sys, q + suffix, new ApiClient.Callback() {
                 @Override public void onResult(String text) { onCandidates(text); }
                 @Override public void onError(String text) { resultView.setText(text); }
             });
@@ -1009,5 +1027,335 @@ public class FloatService extends Service {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    // ---- 定调区（场景/方向/风格/火力）----
+
+    private void buildToneBlock(LinearLayout left) {
+        int pw = isLargeDisplay()
+                ? Math.min(getScreenWidth() - dp(16), dp(720))
+                : Math.min(getScreenWidth() - dp(16), dp(560));
+        panelWidthPx = pw - dp(24);
+
+        // 定调标题行：点一下收起/展开，摘要常驻可见
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams headLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        headLp.topMargin = dp(10);
+        TextView label = new TextView(this);
+        label.setText("🎛 定调");
+        label.setTextColor(Theme.hint(this));
+        label.setTextSize(10.5f);
+        head.addView(label, new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        toneSummary = new TextView(this);
+        toneSummary.setTextSize(10);
+        toneSummary.setTextColor(Theme.primary());
+        toneSummary.setSingleLine(true);
+        toneSummary.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams sumLp = new LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        sumLp.leftMargin = dp(6);
+        head.addView(toneSummary, sumLp);
+        toneArrow = new TextView(this);
+        toneArrow.setTextSize(10);
+        toneArrow.setTextColor(Theme.hint(this));
+        head.addView(toneArrow, new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        head.setOnClickListener(v -> toggleTone());
+        left.addView(head, headLp);
+
+        toneBox = new LinearLayout(this);
+        toneBox.setOrientation(LinearLayout.VERTICAL);
+        toneScroll = new ScrollView(this);
+        toneScroll.addView(toneBox, new ScrollView.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams tsLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                isLargeDisplay() ? dp(360) : dp(240));
+        tsLp.topMargin = dp(2);
+        left.addView(toneScroll, tsLp);
+
+        toneSceneRow = chipRow(toneBox);
+        toneDirRow = chipRow(toneBox);
+        toneStyleRow = chipRow(toneBox);
+
+        // 火力行1：档名(左) + 压住 + 自动升级(右)
+        LinearLayout fireRow = new LinearLayout(this);
+        fireRow.setOrientation(LinearLayout.HORIZONTAL);
+        fireRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams frLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        frLp.topMargin = dp(6);
+        toneBox.addView(fireRow, frLp);
+
+        fireLabelView = new TextView(this);
+        fireLabelView.setTextColor(Theme.primary());
+        fireLabelView.setTextSize(11);
+        fireLabelView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        fireRow.addView(fireLabelView, new LinearLayout.LayoutParams(0,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+        Button holdBtn = smallButton("🧊压住", v -> {
+            int lv = CopilotTone.level(this);
+            if (lv > 0) {
+                CopilotTone.setLevel(this, lv - 1);
+                updateFire();
+                toast("🧊 压住 → " + CopilotTone.byKey(CopilotTone.sceneKey(this)).levels[CopilotTone.level(this)]);
+            }
+        });
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.leftMargin = dp(4);
+        fireRow.addView(holdBtn, hlp);
+
+        escButton = smallButton("自动升级", v -> {
+            CopilotTone.setEsc(this, !CopilotTone.esc(this));
+            styleEsc();
+            toast(CopilotTone.esc(this) ? "自动升级开：每点一次替我说升一档" : "自动升级关");
+        });
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.leftMargin = dp(4);
+        fireRow.addView(escButton, elp);
+
+        // 火力行2：整根滑杆
+        fireSeekBar = new SeekBar(this);
+        fireSeekBar.setMax(4);
+        fireSeekBar.setSplitTrack(true);
+        fireSeekBar.setProgress(CopilotTone.level(this));
+        if (Build.VERSION.SDK_INT >= 29) {
+            fireSeekBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Theme.primary()));
+        }
+        fireSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                CopilotTone.setLevel(FloatService.this, progress);
+                updateFire();
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {}
+        });
+        LinearLayout.LayoutParams sbLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        sbLp.topMargin = dp(2);
+        toneBox.addView(fireSeekBar, sbLp);
+
+        // 火力行3：档位刻度（当前档橙色加粗）
+        fireTicksView = new TextView(this);
+        fireTicksView.setTextSize(9);
+        fireTicksView.setTextColor(Theme.hint(this));
+        fireTicksView.setPadding(dp(2), dp(3), dp(2), 0);
+        LinearLayout.LayoutParams tkLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        toneBox.addView(fireTicksView, tkLp);
+
+        applyToneOpen();
+        renderTone();
+    }
+
+    private void toggleTone() {
+        CopilotTone.setOpen(this, !CopilotTone.open(this));
+        applyToneOpen();
+    }
+
+    private void applyToneOpen() {
+        boolean open = CopilotTone.open(this);
+        if (toneScroll != null) toneScroll.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (toneArrow != null) toneArrow.setText(open ? "▾ 收起" : "▸ 展开");
+    }
+
+    private LinearLayout chipRow(LinearLayout parent) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(4);
+        parent.addView(box, lp);
+        return box;
+    }
+
+    private LinearLayout newChipRow(LinearLayout box) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        box.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    // chips 按面板宽度自动换行：超宽折到下一行，不裁切
+    private void wrapChips(final LinearLayout box) {
+        box.post(new Runnable() {
+            @Override public void run() {
+                if (box.getChildCount() == 0) return;
+                View first = box.getChildAt(0);
+                if (!(first instanceof LinearLayout)) return;
+                LinearLayout src = (LinearLayout) first;
+                java.util.List<View> chips = new java.util.ArrayList<>();
+                for (int i = 0; i < src.getChildCount(); i++) chips.add(src.getChildAt(i));
+                src.removeAllViews();
+                box.removeAllViews();
+                int avail = panelWidthPx > 0 ? panelWidthPx : dp(340);
+                LinearLayout cur = null;
+                int x = 0;
+                for (View c : chips) {
+                    c.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                    int w = c.getMeasuredWidth();
+                    if (cur == null || x + w > avail) {
+                        cur = new LinearLayout(FloatService.this);
+                        cur.setOrientation(LinearLayout.HORIZONTAL);
+                        box.addView(cur, new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.MATCH_PARENT,
+                                LinearLayout.LayoutParams.WRAP_CONTENT));
+                        x = 0;
+                    }
+                    LinearLayout.LayoutParams clp =
+                            (LinearLayout.LayoutParams) c.getLayoutParams();
+                    if (clp == null) clp = new LinearLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+                    clp.leftMargin = 0;
+                    clp.rightMargin = dp(5);
+                    clp.topMargin = dp(2);
+                    c.setLayoutParams(clp);
+                    cur.addView(c);
+                    x += w + dp(5);
+                }
+            }
+        });
+    }
+
+    private Button chip(LinearLayout parent, String text, boolean selected, boolean hot,
+                        View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(11);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setPadding(dp(8), dp(4), dp(8), dp(4));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        if (selected) {
+            bg.setColor(hot ? Color.rgb(224, 43, 0) : Theme.primary());
+        } else {
+            bg.setColor(Theme.fieldBg(this));
+            bg.setStroke(dp(1), Theme.fieldStroke(this));
+        }
+        bg.setCornerRadius(dp(9));
+        b.setBackground(bg);
+        b.setTextColor(selected ? Color.WHITE : Theme.text(this));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.rightMargin = dp(5);
+        b.setLayoutParams(lp);
+        b.setOnClickListener(l);
+        parent.addView(b);
+        return b;
+    }
+
+    private Button smallButton(String text, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(11);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinHeight(0);
+        b.setPadding(dp(8), dp(5), dp(8), dp(5));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Theme.fieldBg(this));
+        bg.setStroke(dp(1), Theme.fieldStroke(this));
+        bg.setCornerRadius(dp(9));
+        b.setBackground(bg);
+        b.setTextColor(Theme.text(this));
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private void renderTone() {
+        if (toneSceneRow == null) return;
+        final String curKey = CopilotTone.sceneKey(this);
+        toneSceneRow.removeAllViews();
+        LinearLayout sceneRow = newChipRow(toneSceneRow);
+        for (final CopilotTone.Scene s : CopilotTone.SCENES) {
+            chip(sceneRow, (s.hot ? "🔥" : "") + s.label, s.key.equals(curKey), s.hot,
+                    v -> {
+                        CopilotTone.setSceneKey(FloatService.this, s.key);
+                        renderTone();
+                        updateFire();
+                    });
+        }
+        wrapChips(toneSceneRow);
+
+        final CopilotTone.Scene s = CopilotTone.byKey(curKey);
+        final String curDir = CopilotTone.dir(this);
+        toneDirRow.removeAllViews();
+        LinearLayout dirRow = newChipRow(toneDirRow);
+        for (final String d : s.dirs) {
+            chip(dirRow, d, d.equals(curDir), false, v -> {
+                CopilotTone.setDir(FloatService.this, d);
+                renderTone();
+            });
+        }
+        wrapChips(toneDirRow);
+
+        final String curStyle = CopilotTone.style(this);
+        toneStyleRow.removeAllViews();
+        LinearLayout styleRow = newChipRow(toneStyleRow);
+        for (final String st : CopilotTone.STYLES) {
+            chip(styleRow, st, st.equals(curStyle), false, v -> {
+                CopilotTone.setStyle(FloatService.this, st);
+                renderTone();
+            });
+        }
+        wrapChips(toneStyleRow);
+
+        updateFire();
+    }
+
+    private void updateFire() {
+        CopilotTone.Scene s = CopilotTone.byKey(CopilotTone.sceneKey(this));
+        int lv = CopilotTone.level(this);
+        if (fireLabelView != null)
+            fireLabelView.setText(s.icon + s.meter + "·" + s.levels[lv]);
+        if (toneSummary != null)
+            toneSummary.setText(s.label + "·" + CopilotTone.dir(this) + "·"
+                    + CopilotTone.style(this) + "·" + s.icon + s.meter + "·" + s.levels[lv]);
+        if (fireSeekBar != null && fireSeekBar.getProgress() != lv)
+            fireSeekBar.setProgress(lv);
+        if (fireTicksView != null) {
+            android.text.SpannableStringBuilder ssb = new android.text.SpannableStringBuilder();
+            for (int i = 0; i < s.levels.length; i++) {
+                if (i > 0) ssb.append("  ");
+                int start = ssb.length();
+                ssb.append(s.levels[i]);
+                if (i == lv) {
+                    ssb.setSpan(new android.text.style.ForegroundColorSpan(Theme.primary()),
+                            start, ssb.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    ssb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                            start, ssb.length(), android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+            }
+            fireTicksView.setText(ssb);
+        }
+        styleEsc();
+    }
+
+    private void styleEsc() {
+        if (escButton == null) return;
+        boolean on = CopilotTone.esc(this);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(on ? Theme.primary() : Theme.fieldBg(this));
+        if (!on) bg.setStroke(dp(1), Theme.fieldStroke(this));
+        bg.setCornerRadius(dp(9));
+        escButton.setBackground(bg);
+        escButton.setTextColor(on ? Color.WHITE : Theme.text(this));
     }
 }

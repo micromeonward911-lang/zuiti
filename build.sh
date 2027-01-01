@@ -9,7 +9,7 @@ mkdir -p gen classes dex unz
 
 "$BT/aapt2" compile --dir res -o res.zip
 "$BT/aapt2" link --manifest AndroidManifest.xml --java gen -o unsigned.apk \
-  -I "$AJ" res.zip --min-sdk-version 26 --target-sdk-version 36 --version-code 1 --version-name 1.0.0
+  -I "$AJ" res.zip --min-sdk-version 26 --target-sdk-version 36 --version-code 2 --version-name 1.1.0
 
 find src gen -name "*.java" > sources.txt
 javac -source 17 -target 17 -cp "$AJ" -d classes @sources.txt

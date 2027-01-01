@@ -31,6 +31,10 @@ public final class ApiClient {
     private static final class Holder { static final ApiClient INSTANCE = new ApiClient(); }
 
     public void askText(Context ctx, String question, Callback cb) {
+        askText(ctx, null, question, cb);
+    }
+
+    public void askText(Context ctx, String system, String question, Callback cb) {
         String base = Config.base(ctx);
         String model = Config.model(ctx);
         exec.execute(() -> {
@@ -39,6 +43,12 @@ public final class ApiClient {
                 body.put("model", model);
                 body.put("stream", false);
                 JSONArray messages = new JSONArray();
+                if (system != null && !system.isEmpty()) {
+                    JSONObject sysMsg = new JSONObject();
+                    sysMsg.put("role", "system");
+                    sysMsg.put("content", system);
+                    messages.put(sysMsg);
+                }
                 JSONObject user = new JSONObject();
                 user.put("role", "user");
                 user.put("content", question);
@@ -53,6 +63,10 @@ public final class ApiClient {
     }
 
     public void askImage(Context ctx, String question, String base64Jpeg, Callback cb) {
+        askImage(ctx, null, question, base64Jpeg, cb);
+    }
+
+    public void askImage(Context ctx, String system, String question, String base64Jpeg, Callback cb) {
         String base = Config.base(ctx);
         String model = Config.model(ctx);
         exec.execute(() -> {
@@ -64,6 +78,12 @@ public final class ApiClient {
                 body.put("model", model);
                 body.put("stream", false);
                 JSONArray messages = new JSONArray();
+                if (system != null && !system.isEmpty()) {
+                    JSONObject sysMsg = new JSONObject();
+                    sysMsg.put("role", "system");
+                    sysMsg.put("content", system);
+                    messages.put(sysMsg);
+                }
                 JSONObject user = new JSONObject();
                 user.put("role", "user");
                 JSONArray content = new JSONArray();
