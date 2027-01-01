@@ -16,7 +16,7 @@
         android:maxSdkVersion="32" />
 
     <application
-        android:label="浮球问答"
+        android:label="嘴替"
         android:usesCleartextTraffic="true"
         android:allowBackup="true">
         <activity
@@ -47,7 +47,7 @@
             android:name=".FloatAccessibilityService"
             android:exported="true"
             android:process=":a11y"
-            android:label="浮球问答无障碍"
+            android:label="嘴替无障碍"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
