@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · 面板布局稿</title>
+<style>
+  body { background:#141418; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; font-weight:700; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:20px; }
+  .row { display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; }
+  .label { font-size:13px; color:#aaa; margin:0 0 8px; }
+  .phone { background:#0b0b0e; border:1px solid #2a2a32; border-radius:28px; padding:14px; position:relative; }
+  .phone.wide { border-radius:22px; }
+  .screen { background:linear-gradient(160deg,#3a2f28,#191512); border-radius:20px; padding:12px; position:relative; overflow:hidden; }
+  .phone.normal .screen { width:300px; height:620px; }
+  .phone.fold .screen { width:460px; height:420px; }
+  .panel { position:absolute; left:10px; right:10px; top:60px; background:#18181e; border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:12px; }
+  .hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .hdr b { font-size:14px; }
+  .dot { color:#34d399; font-size:11px; }
+  .x { color:#777; font-size:14px; }
+  .input { background:#26262e; border-radius:12px; padding:8px 10px; color:#666; font-size:12px; margin-bottom:8px; }
+  .thumbrow { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .thumb { width:64px; height:44px; border-radius:8px; background:linear-gradient(140deg,#5a4a3a,#2a221c); }
+  .thumbX { color:#888; font-size:12px; border:1px solid #444; border-radius:8px; padding:2px 6px; }
+  .btnrow { display:flex; gap:6px; margin-bottom:8px; }
+  .btn { flex:1; background:#26262e; border:1px solid rgba(255,255,255,.06); border-radius:10px; color:#ddd; font-size:11px; text-align:center; padding:7px 2px; }
+  .btn.primary { background:linear-gradient(90deg,#3882f6,#8b5cf6); color:#fff; border:none; }
+  .cand { background:#202028; border-radius:10px; padding:8px 10px; margin-bottom:6px; display:flex; align-items:center; gap:8px; }
+  .cand.sel { background:#3882f6; }
+  .cand .txt { flex:1; font-size:11px; line-height:1.4; }
+  .cand .ic { font-size:12px; color:#cfd8ff; border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:2px 6px; }
+  .chip { position:absolute; right:10px; top:14px; background:#26262e; border:1px solid rgba(255,255,255,.15); border-radius:14px; color:#ddd; font-size:11px; padding:5px 10px; }
+  .note { font-size:12px; color:#999; margin-top:10px; line-height:1.6; }
+</style>
+</head>
+<body>
+<h1>嘴替 · 面板布局稿</h1>
+<div class="sub">左边普通直板，右边折叠展开。改动：去掉粘贴按钮；截图/最新截图/清除图放一行；复制和插入放在每条候选旁边；复制后面板缩成小图标。</div>
+
+<div class="row">
+  <div>
+    <div class="label">普通直板（竖屏）</div>
+    <div class="phone normal"><div class="screen">
+      <div class="panel">
+        <div class="hdr"><b>嘴替</b><span class="dot">● 8080</span><span class="x">×</span></div>
+        <div class="input">粘贴文字或输入问题…</div>
+        <div class="thumbrow"><div class="thumb"></div><div class="thumbX">清除图</div></div>
+        <div class="btnrow"><div class="btn">截图</div><div class="btn">最新截图</div><div class="btn primary">替我说</div></div>
+        <div class="cand"><div class="txt">1. 好的老板，轮胎到了叫我，我周末过去装。</div><div class="ic">复制</div><div class="ic">插入</div></div>
+        <div class="cand sel"><div class="txt">2. 收到，灯没看到就行，账单日一起结。</div><div class="ic">复制</div><div class="ic">插入</div></div>
+        <div class="cand"><div class="txt">3. 好，我让阿伟先开箱检查，有问题再说。</div><div class="ic">复制</div><div class="ic">插入</div></div>
+      </div>
+    </div></div>
+    <div class="note">选中的候选高亮蓝。点复制→面板缩成右上角小图标，去别的界面操作；点插入→直接填进聊天输入框。</div>
+  </div>
+
+  <div>
+    <div class="label">折叠展开（横屏宽）</div>
+    <div class="phone wide fold"><div class="screen">
+      <div class="panel" style="top:20px;">
+        <div class="hdr"><b>嘴替</b><span class="dot">● 8080</span><span class="x">×</span></div>
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1;">
+            <div class="input">粘贴文字或输入问题…</div>
+            <div class="btnrow"><div class="btn">截图</div><div class="btn">最新截图</div><div class="btn primary">替我说</div></div>
+          </div>
+          <div style="flex:1.4;">
+            <div class="cand sel"><div class="txt">2. 收到，灯没看到就行，账单日一起结。</div><div class="ic">复制</div><div class="ic">插入</div></div>
+            <div class="cand"><div class="txt">1. 好的老板，轮胎到了叫我。</div><div class="ic">复制</div><div class="ic">插入</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="chip">嘴替·展开</div>
+    </div></div>
+    <div class="note">宽屏时输入区在左、候选在右，两列并排，不用滚动。复制后缩成的小图标见右上角。</div>
+  </div>
+</div>
+</body>
+</html>

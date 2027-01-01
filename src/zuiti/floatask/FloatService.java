@@ -66,6 +66,7 @@ public class FloatService extends Service {
     private View chipView;
     private WindowManager.LayoutParams chipParams;
     private LinearLayout candidateBox;
+    private View backdropView;
     private Bitmap lastImageBitmap;
     private long lastPickedId = -1;
     private android.database.ContentObserver screenshotObserver;
@@ -238,6 +239,10 @@ public class FloatService extends Service {
         android.util.Log.i("FloatAsk", "togglePanel: panelView=" + (panelView != null));
         if (panelView != null) {
             remove(panelView);
+            if (backdropView != null) {
+                try { wm.removeView(backdropView); } catch (Exception ignored) {}
+                backdropView = null;
+            }
         } else {
             showPanel();
         }
@@ -248,6 +253,20 @@ public class FloatService extends Service {
             try { wm.removeView(panelView); } catch (Exception ignored) {}
             panelView = null;
         }
+        if (backdropView != null) {
+            try { wm.removeView(backdropView); } catch (Exception ignored) {}
+            backdropView = null;
+        }
+        View backdrop = new View(this);
+        backdrop.setBackgroundColor(Color.argb(40, 0, 0, 0));
+        backdrop.setOnClickListener(v -> shrinkToChip());
+        WindowManager.LayoutParams bdLp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT);
+        backdropView = backdrop;
+        wm.addView(backdropView, bdLp);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
@@ -762,6 +781,10 @@ public class FloatService extends Service {
 
     private void shrinkToChip() {
         remove(panelView);
+        if (backdropView != null) {
+            try { wm.removeView(backdropView); } catch (Exception ignored) {}
+            backdropView = null;
+        }
         if (chipView != null) remove(chipView);
         Button chip = new Button(this);
         chip.setText("嘴替·展开");
@@ -796,6 +819,7 @@ public class FloatService extends Service {
             if (v == panelView) panelView = null;
             if (v == ballView) ballView = null;
             if (v == chipView) chipView = null;
+            if (v == backdropView) backdropView = null;
         }
     }
 
