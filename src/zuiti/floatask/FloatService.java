@@ -303,7 +303,7 @@ public class FloatService extends Service {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
-        panelBg.setColor(Color.argb(26, 255, 255, 255));
+        panelBg.setColor(Color.argb(235, 20, 22, 28));
         panelBg.setCornerRadius(dp(18));
         panelBg.setStroke(dp(1), Color.argb(61, 255, 255, 255));
         panel.setBackground(panelBg);
