@@ -510,15 +510,15 @@ public class FloatService extends Service {
     private Button ghostChip(LinearLayout parent, String text, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextSize(10.5f);
+        b.setTextSize(10f);
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(6), dp(3), dp(6), dp(3));
+        b.setPadding(dp(5), dp(2), dp(5), dp(2));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.fieldBg(this));
         bg.setStroke(dp(1), Theme.fieldStroke(this));
-        bg.setCornerRadius(dp(9));
+        bg.setCornerRadius(dp(7));
         b.setBackground(bg);
         b.setTextColor(Theme.accentText(this));
         b.setOnClickListener(l);
@@ -1050,7 +1050,7 @@ public class FloatService extends Service {
 
         fireLabelView = new TextView(this);
         fireLabelView.setTextColor(Theme.primary());
-        fireLabelView.setTextSize(11);
+        fireLabelView.setTextSize(10);
         fireLabelView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         fireRow.addView(fireLabelView, new LinearLayout.LayoutParams(0,
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -1177,7 +1177,7 @@ public class FloatService extends Service {
                             android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
                             android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
                     clp.leftMargin = 0;
-                    clp.rightMargin = dp(4);
+                    clp.rightMargin = dp(3);
                     clp.topMargin = dp(1);
                     c.setLayoutParams(clp);
                     cur.addView(c);
@@ -1191,11 +1191,11 @@ public class FloatService extends Service {
                         View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextSize(10.5f);
+        b.setTextSize(10f);
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(6), dp(3), dp(6), dp(3));
+        b.setPadding(dp(5), dp(2), dp(5), dp(2));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         if (selected) {
             bg.setColor(hot ? Color.rgb(224, 43, 0) : Theme.primary());
@@ -1203,7 +1203,7 @@ public class FloatService extends Service {
             bg.setColor(Theme.fieldBg(this));
             bg.setStroke(dp(1), Theme.fieldStroke(this));
         }
-        bg.setCornerRadius(dp(9));
+        bg.setCornerRadius(dp(7));
         b.setBackground(bg);
         b.setTextColor(selected ? Color.WHITE : Theme.text(this));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1219,15 +1219,15 @@ public class FloatService extends Service {
     private Button smallButton(String text, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextSize(10.5f);
+        b.setTextSize(10f);
         b.setAllCaps(false);
         b.setMinWidth(0);
         b.setMinHeight(0);
-        b.setPadding(dp(6), dp(3), dp(6), dp(3));
+        b.setPadding(dp(5), dp(2), dp(5), dp(2));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(Theme.fieldBg(this));
         bg.setStroke(dp(1), Theme.fieldStroke(this));
-        bg.setCornerRadius(dp(9));
+        bg.setCornerRadius(dp(7));
         b.setBackground(bg);
         b.setTextColor(Theme.text(this));
         b.setOnClickListener(l);
@@ -1309,7 +1309,7 @@ public class FloatService extends Service {
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(on ? Theme.primary() : Theme.fieldBg(this));
         if (!on) bg.setStroke(dp(1), Theme.fieldStroke(this));
-        bg.setCornerRadius(dp(9));
+        bg.setCornerRadius(dp(7));
         escButton.setBackground(bg);
         escButton.setTextColor(on ? Color.WHITE : Theme.text(this));
     }
