@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · 五套风格方案</title>
+<style>
+  body { background:#101013; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:20px; }
+  .grid { display:flex; gap:22px; flex-wrap:wrap; }
+  .col { width:300px; }
+  .tag { font-size:14px; font-weight:700; margin:0 0 2px; }
+  .desc { font-size:12px; color:#999; margin-bottom:8px; line-height:1.5; }
+  .phone { background:#0b0b0e; border:1px solid #2a2a32; border-radius:26px; padding:12px; }
+  .screen { border-radius:18px; height:540px; position:relative; overflow:hidden; padding:10px; }
+  .s1 { background:linear-gradient(160deg,#3a2f28,#191512); }
+  .s2 { background:linear-gradient(150deg,#243044,#141a24); }
+  .s3 { background:#0c0c0c; }
+  .s4 { background:linear-gradient(160deg,#e8dcc8,#d8c8ae); }
+  .s5 { background:linear-gradient(160deg,#1b1030,#0e0818); }
+
+  .panelA { position:absolute; left:8px; right:8px; top:66px; background:#18181e; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:10px; }
+  .ballA { position:absolute; right:10px; top:18px; width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,#3882f6,#8b5cf6); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:15px; box-shadow:0 6px 16px rgba(0,0,0,.5); }
+
+  .panelB { position:absolute; left:10px; right:10px; top:60px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:22px; padding:12px; }
+  .ballB { position:absolute; right:12px; top:20px; width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.4); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; }
+
+  .panelC { position:absolute; left:8px; right:8px; top:56px; background:#101410; border:1px solid #2e4630; border-radius:4px; padding:10px; font-family:ui-monospace,Menlo,monospace; }
+  .ballC { position:absolute; right:12px; top:18px; width:44px; height:44px; border-radius:6px; background:#101410; border:1.5px solid #4caf7d; color:#7ee2a8; display:flex; align-items:center; justify-content:center; font-size:14px; }
+
+  .panelD { position:absolute; left:8px; right:8px; top:64px; background:#f4ecdd; border:1px solid #c9b797; border-radius:14px; padding:10px; color:#3a2f22; }
+  .ballD { position:absolute; right:12px; top:20px; width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#b0763a,#8a5a2a); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; box-shadow:0 4px 10px rgba(0,0,0,.35); }
+
+  .panelE { position:absolute; left:8px; right:8px; bottom:30px; background:#150d26; border:1px solid #7c4dff; border-radius:20px; padding:12px; box-shadow:0 0 18px rgba(124,77,255,.45); }
+  .ballE { position:absolute; right:14px; top:20px; width:46px; height:46px; border-radius:50%; background:#150d26; border:2px solid #7c4dff; color:#c9b3ff; display:flex; align-items:center; justify-content:center; font-size:14px; box-shadow:0 0 14px rgba(124,77,255,.8); }
+
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .hdr b { font-size:13px; }
+  .st { font-size:10px; }
+  .x { font-size:12px; opacity:.6; }
+  .in { border-radius:9px; padding:6px 8px; font-size:11px; margin-bottom:6px; }
+  .row { display:flex; gap:5px; margin-bottom:6px; }
+  .b { flex:1; border-radius:8px; font-size:10px; text-align:center; padding:6px 2px; }
+  .bp { color:#fff; }
+  .c { border-radius:8px; padding:6px 8px; margin-bottom:5px; display:flex; gap:6px; align-items:center; font-size:10px; line-height:1.4; }
+  .ci { font-size:9px; border-radius:6px; padding:1px 5px; }
+</style>
+</head>
+<body>
+<h1>嘴替 · 五套风格方案</h1>
+<div class="sub">每套含图标形态、配色、面板布局。挑一套，或混搭。</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="tag">A · 深色卡片（现状）</div>
+    <div class="desc">深灰圆角卡片竖排，渐变圆球。信息全，最稳，但最占画面。</div>
+    <div class="phone"><div class="screen s1">
+      <div class="panelA">
+        <div class="hdr"><b>嘴替</b><span class="st" style="color:#34d399;">● 8080</span><span class="x">×</span></div>
+        <div class="in" style="background:#26262e;color:#666;">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b" style="background:#26262e;color:#ddd;">截图</div><div class="b" style="background:#26262e;color:#ddd;">最新截图</div><div class="b bp" style="background:linear-gradient(90deg,#3882f6,#8b5cf6);">替我说</div></div>
+        <div class="c" style="background:#3882f6;color:#fff;">收到，灯没看到就行。<span class="ci" style="border:1px solid rgba(255,255,255,.4);">复制</span><span class="ci" style="border:1px solid rgba(255,255,255,.4);">插入</span></div>
+        <div class="c" style="background:#202028;color:#bbb;">好的老板，轮胎到了叫我。<span class="ci" style="border:1px solid rgba(255,255,255,.25);">复制</span><span class="ci" style="border:1px solid rgba(255,255,255,.25);">插入</span></div>
+      </div>
+      <div class="ballA">AI</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">B · 玻璃拟态</div>
+    <div class="desc">半透明模糊面板浮在画面上，毛玻璃球。现代、轻，不挡内容。</div>
+    <div class="phone"><div class="screen s2">
+      <div class="panelB">
+        <div class="hdr"><b>嘴替</b><span class="st" style="color:#6ee7b7;">● 8080</span><span class="x">×</span></div>
+        <div class="in" style="background:rgba(255,255,255,.12);color:#9fb0c8;">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b" style="background:rgba(255,255,255,.12);color:#cfd8e8;">截图</div><div class="b" style="background:rgba(255,255,255,.12);color:#cfd8e8;">最新截图</div><div class="b bp" style="background:rgba(99,140,255,.85);">替我说</div></div>
+        <div class="c" style="background:rgba(99,140,255,.5);color:#fff;">收到，灯没看到就行。<span class="ci" style="border:1px solid rgba(255,255,255,.5);">复制</span><span class="ci" style="border:1px solid rgba(255,255,255,.5);">插入</span></div>
+      </div>
+      <div class="ballB">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">C · 终端风</div>
+    <div class="desc">黑底绿字等宽字体，方角细边框，方球。极客、紧凑、不花哨。</div>
+    <div class="phone"><div class="screen s3">
+      <div class="panelC">
+        <div class="hdr"><b style="color:#7ee2a8;">嘴替</b><span class="st" style="color:#4caf7d;">● 8080</span><span class="x" style="color:#4caf7d;">×</span></div>
+        <div class="in" style="background:#0a0d0a;border:1px solid #2e4630;color:#5d7a63;">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b" style="border:1px solid #2e4630;color:#7ee2a8;">截图</div><div class="b" style="border:1px solid #2e4630;color:#7ee2a8;">最新截图</div><div class="b bp" style="background:#1d3a26;border:1px solid #4caf7d;">替我说</div></div>
+        <div class="c" style="border:1px solid #4caf7d;color:#a8e6c3;">收到，灯没看到就行。<span class="ci" style="border:1px solid #2e4630;color:#7ee2a8;">复制</span><span class="ci" style="border:1px solid #2e4630;color:#7ee2a8;">插入</span></div>
+      </div>
+      <div class="ballC">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">D · 暖纸风</div>
+    <div class="desc">米白底深字，纸质感，暖木色球。像便签不像 App，跟微信最搭。</div>
+    <div class="phone"><div class="screen s4">
+      <div class="panelD">
+        <div class="hdr"><b>嘴替</b><span class="st" style="color:#7a5c34;">● 8080</span><span class="x">×</span></div>
+        <div class="in" style="background:#e6dcc6;color:#8a7a5e;">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b" style="background:#e6dcc6;color:#6a5a40;">截图</div><div class="b" style="background:#e6dcc6;color:#6a5a40;">最新截图</div><div class="b bp" style="background:linear-gradient(90deg,#b0763a,#8a5a2a);">替我说</div></div>
+        <div class="c" style="background:#b0763a;color:#fff;">收到，灯没看到就行。<span class="ci" style="border:1px solid rgba(255,255,255,.5);">复制</span><span class="ci" style="border:1px solid rgba(255,255,255,.5);">插入</span></div>
+      </div>
+      <div class="ballD">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">E · 霓虹底部抽屉</div>
+    <div class="desc">深紫底霓虹描边发光，面板沉在底部像抽屉，发光环球。夜猫子风格。</div>
+    <div class="phone"><div class="screen s5">
+      <div class="panelE">
+        <div class="hdr"><b style="color:#c9b3ff;">嘴替</b><span class="st" style="color:#7c4dff;">● 8080</span><span class="x" style="color:#7c4dff;">×</span></div>
+        <div class="in" style="background:#0e0818;border:1px solid #3a2a5e;color:#6a5a8e;">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b" style="border:1px solid #3a2a5e;color:#a893d6;">截图</div><div class="b" style="border:1px solid #3a2a5e;color:#a893d6;">最新截图</div><div class="b bp" style="background:linear-gradient(90deg,#7c4dff,#b388ff);">替我说</div></div>
+        <div class="c" style="background:#241640;color:#c9b3ff;border:1px solid #7c4dff;">收到，灯没看到就行。<span class="ci" style="border:1px solid #3a2a5e;color:#a893d6;">复制</span><span class="ci" style="border:1px solid #3a2a5e;color:#a893d6;">插入</span></div>
+      </div>
+      <div class="ballE">替</div>
+    </div></div>
+  </div>
+</div>
+</body>
+</html>

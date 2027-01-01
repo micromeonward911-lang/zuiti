@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · 玻璃五套（苹果规范）</title>
+<style>
+  body { background:#0e0e11; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:6px; line-height:1.6; }
+  .rule { color:#6ea8fe; font-size:12px; margin-bottom:18px; }
+  .grid { display:flex; gap:22px; flex-wrap:wrap; }
+  .col { width:300px; }
+  .tag { font-size:14px; font-weight:700; margin:0 0 2px; }
+  .desc { font-size:12px; color:#999; margin-bottom:8px; line-height:1.5; }
+  .phone { background:#0b0b0e; border:1px solid #2a2a32; border-radius:26px; padding:12px; }
+  .screen { border-radius:18px; height:520px; position:relative; overflow:hidden; padding:10px;
+            background:linear-gradient(150deg,#2a3a55,#1a2233 55%,#141a26); }
+  /* 玻璃通用：backdrop blur + 发丝高光 */
+  .glass { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+           backdrop-filter:blur(24px) saturate(1.4); -webkit-backdrop-filter:blur(24px) saturate(1.4);
+           box-shadow:0 8px 24px rgba(0,0,0,.35); }
+  .panel { position:absolute; padding:12px; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .hdr b { font-size:14px; color:#fff; }
+  .st { font-size:10px; color:#7ee2a8; }
+  .x { font-size:13px; color:rgba(255,255,255,.55); }
+  .in { border-radius:10px; padding:8px 10px; font-size:11px; margin-bottom:8px;
+        background:rgba(255,255,255,.10); color:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.12); }
+  .row { display:flex; gap:6px; margin-bottom:8px; }
+  .b { flex:1; border-radius:10px; font-size:11px; text-align:center; padding:9px 2px;
+       background:rgba(255,255,255,.10); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.14); }
+  .bp { color:#fff; background:#0a84ff; border:none; }
+  .c { border-radius:10px; padding:8px 10px; margin-bottom:6px; display:flex; gap:6px; align-items:center;
+       font-size:11px; line-height:1.4; background:rgba(255,255,255,.10); color:rgba(255,255,255,.85);
+       border:1px solid rgba(255,255,255,.12); }
+  .c.sel { background:#0a84ff; color:#fff; border:none; }
+  .ci { font-size:9px; border-radius:6px; padding:2px 6px; border:1px solid rgba(255,255,255,.35); }
+  .ball { position:absolute; display:flex; align-items:center; justify-content:center; color:#fff;
+          backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+</style>
+</head>
+<body>
+<h1>嘴替 · 玻璃五套（按苹果 Liquid Glass 规范）</h1>
+<div class="sub">玻璃只用在浮在内容上的功能层（面板和球）；内容层不透明。每套最多一个彩色主按钮，标签保持单色。点击目标不小于 44pt。</div>
+<div class="rule">Android 落地：面板和球用半透明底 + RenderEffect 模糊（Android 12+），发丝高光 1px；低透明/高对比设置时退化成不透明底。</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="tag">G1 · 标准玻璃卡</div>
+    <div class="desc">Regular 玻璃：较厚模糊保证文字可读。球=玻璃圆球带高光。最稳的一套。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:10px;right:10px;top:70px;border-radius:22px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+        <div class="c">好的老板，轮胎到了叫我。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball glass" style="right:12px;top:20px;width:50px;height:50px;border-radius:50%;font-size:15px;">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">G2 · 清玻璃+暗衬</div>
+    <div class="desc">Clear 玻璃更透，内容更明显；下面垫 35% 暗衬保证字清楚。适合花背景。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel" style="left:10px;right:10px;top:70px;border-radius:22px;background:rgba(0,0,0,.35);">
+        <div class="panel glass" style="position:static;left:auto;right:auto;top:auto;border-radius:16px;border:none;box-shadow:none;">
+          <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+          <div class="in">粘贴文字或输入问题…</div>
+          <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+          <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+        </div>
+      </div>
+      <div class="ball glass" style="right:12px;top:20px;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.35);font-size:14px;">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">G3 · 工具栏式玻璃</div>
+    <div class="desc">面板压薄做成工具栏质感：发丝高光边、内容区不透明、玻璃只包一层壳。最克制。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:10px;right:10px;top:70px;border-radius:18px;padding:0;">
+        <div style="padding:10px 12px;">
+          <div class="hdr" style="margin-bottom:0;"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        </div>
+        <div style="background:rgba(20,22,28,.92);border-radius:0 0 18px 18px;padding:10px 12px;">
+          <div class="in">粘贴文字或输入问题…</div>
+          <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+          <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+        </div>
+      </div>
+      <div class="ball glass" style="right:12px;top:20px;width:50px;height:50px;border-radius:14px;font-size:15px;">替</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">G4 · 玻璃底部抽屉</div>
+    <div class="desc">面板沉底做成 sheet，带抓手条，玻璃材质。球=玻璃圆点。最贴苹果 sheet 规范。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;bottom:26px;border-radius:24px 24px 24px 24px;">
+        <div style="width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.4);margin:0 auto 8px;"></div>
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball glass" style="right:14px;top:22px;width:44px;height:44px;border-radius:50%;font-size:0;"></div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <div class="tag">G5 · 玻璃+单色+一色强调</div>
+    <div class="desc">全玻璃单色标签，唯一彩色是主按钮和选中态。球=玻璃环+品牌色描边。最像原生。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:10px;right:10px;top:70px;border-radius:22px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+        <div class="c">好的老板，轮胎到了叫我。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball" style="right:12px;top:20px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid #0a84ff;font-size:15px;">替</div>
+    </div></div>
+  </div>
+</div>
+</body>
+</html>

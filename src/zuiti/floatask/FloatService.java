@@ -182,19 +182,18 @@ public class FloatService extends Service {
     }
 
     private void showBall() {
-        Button ball = new Button(this);
-        ball.setText("AI");
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(56, 130, 246), Color.rgb(139, 92, 246)});
-        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        bg.setStroke(dp(2), Color.argb(80, 255, 255, 255));
-        ball.setBackground(bg);
-        ball.setTextColor(Color.WHITE);
-        ball.setTextSize(18);
-        ball.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        ball.setShadowLayer(dp(10), 0, dp(4), Color.argb(120, 0, 0, 0));
-        int size = dp(64);
+        android.widget.ImageView ball = new android.widget.ImageView(this);
+        ball.setImageResource(R.drawable.zuiti_logo);
+        ball.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        ball.setClipToOutline(true);
+        ball.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                int r = view.getWidth() / 2;
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r);
+            }
+        });
+        int size = dp(52);
         ballParams = new WindowManager.LayoutParams(
                 size, size,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
