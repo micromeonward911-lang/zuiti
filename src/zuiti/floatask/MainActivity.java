@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(16, 16, 20));
+        root.setBackgroundColor(Theme.panelBg(this));
         root.setPadding(dp(20), dp(24), dp(20), dp(24));
 
         LinearLayout header = new LinearLayout(this);
@@ -34,13 +34,13 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("嘴替");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Theme.text(this));
         title.setTextSize(26);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView sub = new TextView(this);
         sub.setText("你的聊天军师");
-        sub.setTextColor(Color.argb(150, 255, 255, 255));
+        sub.setTextColor(Theme.subText(this));
         sub.setTextSize(13);
         header.addView(sub);
         root.addView(header);
@@ -101,12 +101,27 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         actions.addView(a11y);
 
+        LinearLayout themeRow = new LinearLayout(this);
+        themeRow.setOrientation(LinearLayout.HORIZONTAL);
+        actions.addView(themeRow, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        String[][] themes = {{"跟随系统", Theme.AUTO}, {"深色", Theme.DARK}, {"浅色", Theme.LIGHT}};
+        for (String[] th : themes) {
+            Button tb = button(th[0], th[1].equals(Theme.mode(this)));
+            tb.setOnClickListener(v -> {
+                Theme.setMode(this, th[1]);
+                recreate();
+            });
+            themeRow.addView(tb, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        }
+
         status = new TextView(this);
-        status.setTextColor(Color.argb(180, 255, 255, 255));
+        status.setTextColor(Theme.subText(this));
         status.setTextSize(13);
         status.setPadding(dp(12), dp(12), dp(12), dp(12));
         android.graphics.drawable.GradientDrawable stBg = new android.graphics.drawable.GradientDrawable();
-        stBg.setColor(Color.rgb(26, 26, 32));
+        stBg.setColor(Theme.fieldBg(this));
         stBg.setCornerRadius(dp(14));
         status.setBackground(stBg);
         ScrollView sv = new ScrollView(this);
@@ -132,9 +147,9 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(Color.rgb(24, 24, 30));
+        bg.setColor(Theme.fieldBg(this));
         bg.setCornerRadius(dp(18));
-        bg.setStroke(dp(1), Color.argb(50, 255, 255, 255));
+        bg.setStroke(dp(1), Theme.fieldStroke(this));
         card.setBackground(bg);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -144,14 +159,14 @@ public class MainActivity extends Activity {
 
         TextView t = new TextView(this);
         t.setText(name);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(Theme.text(this));
         t.setTextSize(16);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         card.addView(t);
         if (desc != null && !desc.isEmpty()) {
             TextView d = new TextView(this);
             d.setText(desc);
-            d.setTextColor(Color.argb(140, 255, 255, 255));
+            d.setTextColor(Theme.subText(this));
             d.setTextSize(12);
             d.setPadding(0, dp(4), 0, dp(8));
             card.addView(d);
@@ -165,10 +180,10 @@ public class MainActivity extends Activity {
         e.setHint(hint);
         e.setText(value);
         e.setSingleLine(true);
-        e.setTextColor(Color.WHITE);
-        e.setHintTextColor(Color.argb(120, 255, 255, 255));
+        e.setTextColor(Theme.text(this));
+        e.setHintTextColor(Theme.hint(this));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setColor(Color.rgb(34, 34, 42));
+        bg.setColor(Theme.fieldBg(this));
         bg.setCornerRadius(dp(12));
         e.setBackground(bg);
         e.setPadding(dp(12), dp(10), dp(12), dp(10));
@@ -182,7 +197,7 @@ public class MainActivity extends Activity {
     private Button button(String text, boolean primary) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(Theme.text(this));
         b.setTextSize(14);
         b.setAllCaps(false);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -190,8 +205,8 @@ public class MainActivity extends Activity {
             bg.setColors(new int[]{Color.rgb(56, 130, 246), Color.rgb(139, 92, 246)});
             bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT);
         } else {
-            bg.setColor(Color.rgb(34, 34, 42));
-            bg.setStroke(dp(1), Color.argb(50, 255, 255, 255));
+            bg.setColor(Theme.fieldBg(this));
+            bg.setStroke(dp(1), Theme.fieldStroke(this));
         }
         bg.setCornerRadius(dp(14));
         b.setBackground(bg);

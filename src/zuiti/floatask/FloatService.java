@@ -303,9 +303,9 @@ public class FloatService extends Service {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
-        panelBg.setColor(Color.argb(235, 20, 22, 28));
+        panelBg.setColor(Theme.panelBg(this));
         panelBg.setCornerRadius(dp(18));
-        panelBg.setStroke(dp(1), Color.argb(61, 255, 255, 255));
+        panelBg.setStroke(dp(1), Theme.panelStroke(this));
         panel.setBackground(panelBg);
         panel.setPadding(dp(12), dp(12), dp(12), dp(12));
 
@@ -314,7 +314,7 @@ public class FloatService extends Service {
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("嘴替");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Theme.text(this));
         title.setTextSize(17);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -325,7 +325,7 @@ public class FloatService extends Service {
         header.addView(status);
         Button closeBtn = new Button(this);
         closeBtn.setText("×");
-        closeBtn.setTextColor(Color.argb(150, 255, 255, 255));
+        closeBtn.setTextColor(Theme.subText(this));
         closeBtn.setBackground(null);
         closeBtn.setOnClickListener(v -> {
             remove(panelView);
@@ -367,9 +367,9 @@ public class FloatService extends Service {
             tb.setText(tabNames[idx]);
             tb.setTextSize(11);
             tb.setAllCaps(false);
-            tb.setTextColor(idx == 0 ? Color.WHITE : Color.argb(170, 255, 255, 255));
+            tb.setTextColor(idx == 0 ? Color.WHITE : Theme.accentText(this));
             android.graphics.drawable.GradientDrawable tbg = new android.graphics.drawable.GradientDrawable();
-            tbg.setColor(idx == 0 ? Color.rgb(255, 106, 0) : Color.argb(0, 0, 0, 0));
+            tbg.setColor(idx == 0 ? Theme.primary() : Color.argb(0, 0, 0, 0));
             tbg.setCornerRadius(dp(9));
             tb.setBackground(tbg);
             tb.setOnClickListener(v -> {
@@ -377,10 +377,10 @@ public class FloatService extends Service {
                 for (int k = 0; k < 4; k++) {
                     View tv = tabs.getChildAt(k);
                     android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-                    g.setColor(k == idx ? Color.rgb(255, 106, 0) : Color.argb(0, 0, 0, 0));
+                    g.setColor(k == idx ? Theme.primary() : Color.argb(0, 0, 0, 0));
                     g.setCornerRadius(dp(9));
                     tv.setBackground(g);
-                    ((Button) tv).setTextColor(k == idx ? Color.WHITE : Color.argb(170, 255, 255, 255));
+                    ((Button) tv).setTextColor(k == idx ? Color.WHITE : Theme.accentText(this));
                 }
             });
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(30), 1);
@@ -390,18 +390,18 @@ public class FloatService extends Service {
 
         EditText linkEdit = new EditText(this);
         linkEdit.setHint("粘贴链接，比如视频或文章地址…");
-        linkEdit.setTextColor(Color.WHITE);
-        linkEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
+        linkEdit.setTextColor(Theme.text(this));
+        linkEdit.setHintTextColor(Theme.hint(this));
         linkEdit.setMinLines(1);
         linkEdit.setMaxLines(2);
         android.graphics.drawable.GradientDrawable linkBg = new android.graphics.drawable.GradientDrawable();
-        linkBg.setColor(Color.rgb(38, 38, 46));
+        linkBg.setColor(Theme.fieldBg(this));
         linkBg.setCornerRadius(dp(10));
         linkEdit.setBackground(linkBg);
         linkEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
         tabLink.addView(linkEdit);
         TextView linkResult = new TextView(this);
-        linkResult.setTextColor(Color.WHITE);
+        linkResult.setTextColor(Theme.text(this));
         linkResult.setTextSize(12);
         linkResult.setPadding(dp(4), dp(8), dp(4), dp(4));
         tabLink.addView(linkResult);
@@ -426,7 +426,7 @@ public class FloatService extends Service {
         });
 
         TextView fileResult = new TextView(this);
-        fileResult.setTextColor(Color.WHITE);
+        fileResult.setTextColor(Theme.text(this));
         fileResult.setTextSize(12);
         fileResult.setPadding(dp(4), dp(8), dp(4), dp(4));
         LinearLayout fileRow = new LinearLayout(this);
@@ -441,7 +441,7 @@ public class FloatService extends Service {
         tabFile.addView(fileResult);
 
         TextView taskResult = new TextView(this);
-        taskResult.setTextColor(Color.WHITE);
+        taskResult.setTextColor(Theme.text(this));
         taskResult.setTextSize(12);
         taskResult.setPadding(dp(4), dp(8), dp(4), dp(4));
         taskResult.setText("后台任务会列在这：下载、读文件、长处理。");
@@ -461,12 +461,12 @@ public class FloatService extends Service {
 
         questionEdit = new EditText(this);
         questionEdit.setHint("粘贴文字或输入问题…");
-        questionEdit.setTextColor(Color.WHITE);
-        questionEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
+        questionEdit.setTextColor(Theme.text(this));
+        questionEdit.setHintTextColor(Theme.hint(this));
         android.graphics.drawable.GradientDrawable inputBg = new android.graphics.drawable.GradientDrawable();
-        inputBg.setColor(Color.argb(20, 255, 255, 255));
+        inputBg.setColor(Theme.fieldBg(this));
         inputBg.setCornerRadius(dp(10));
-        inputBg.setStroke(dp(1), Color.argb(26, 255, 255, 255));
+        inputBg.setStroke(dp(1), Theme.fieldStroke(this));
         questionEdit.setBackground(inputBg);
         questionEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
         questionEdit.setMinLines(2);
@@ -517,19 +517,19 @@ public class FloatService extends Service {
         body.addView(right);
 
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(Color.rgb(20, 20, 24));
+        sv.setBackgroundColor(Theme.panelBg(this));
         LinearLayout svInner = new LinearLayout(this);
         svInner.setOrientation(LinearLayout.VERTICAL);
         candidateBox = new LinearLayout(this);
         candidateBox.setOrientation(LinearLayout.VERTICAL);
         svInner.addView(candidateBox);
         resultView = new TextView(this);
-        resultView.setTextColor(Color.WHITE);
+        resultView.setTextColor(Theme.text(this));
         resultView.setTextSize(13);
         resultView.setPadding(dp(10), dp(10), dp(10), dp(10));
         if (lastAnswer.isEmpty()) {
             resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点替我说。");
-            resultView.setTextColor(Color.argb(140, 255, 255, 255));
+            resultView.setTextColor(Theme.hint(this));
         } else {
             resultView.setText(lastAnswer);
         }
@@ -570,7 +570,7 @@ public class FloatService extends Service {
     private Button addButton(LinearLayout parent, String text, View.OnClickListener l, boolean primary) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(Theme.text(this));
         b.setTextSize(12);
         b.setAllCaps(false);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
@@ -578,8 +578,8 @@ public class FloatService extends Service {
             bg.setColor(Color.rgb(255, 106, 0));
             bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT);
         } else {
-            bg.setColor(Color.rgb(38, 38, 46));
-            bg.setStroke(dp(1), Color.argb(50, 255, 255, 255));
+            bg.setColor(Theme.fieldBg(this));
+            bg.setStroke(dp(1), Theme.fieldStroke(this));
         }
         bg.setCornerRadius(dp(10));
         b.setBackground(bg);
@@ -890,13 +890,13 @@ public class FloatService extends Service {
             row.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
             rowBg.setColor(i == selectedCandidate
-                    ? Color.rgb(255, 106, 0) : Color.argb(20, 255, 255, 255));
+                    ? Theme.primary() : Theme.fieldBg(this));
             rowBg.setCornerRadius(dp(10));
-            rowBg.setStroke(dp(1), i == selectedCandidate ? Color.argb(0, 0, 0, 0) : Color.argb(26, 255, 255, 255));
+            rowBg.setStroke(dp(1), i == selectedCandidate ? Color.argb(0, 0, 0, 0) : Theme.fieldStroke(this));
             row.setBackground(rowBg);
             TextView tv = new TextView(this);
             tv.setText((i + 1) + ". " + candidates.get(i));
-            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(217, 255, 255, 255));
+            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Theme.text(this));
             tv.setTextSize(13);
             tv.setPadding(dp(10), dp(8), dp(4), dp(8));
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -937,7 +937,7 @@ public class FloatService extends Service {
     private Button iconButton(LinearLayout parent, String text, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(text);
-        b.setTextColor(Color.argb(220, 255, 255, 255));
+        b.setTextColor(Theme.accentText(this));
         b.setTextSize(10);
         b.setAllCaps(false);
         b.setBackground(null);
