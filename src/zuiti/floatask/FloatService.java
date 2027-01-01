@@ -81,6 +81,10 @@ public class FloatService extends Service {
     private String lastAnalysis = "";
     private ScrollView candidateSv;
     private int candSvFixedH;
+    private java.util.LinkedHashMap<String, java.util.List<String>> toneMatrix;
+    private String toneMatrixKey = "";
+    private String toneMatrixStyle = "";
+    private boolean matrixLoading;
     private TextView fireLabelView, fireTicksView;
     private SeekBar fireSeekBar;
     private TextView escButton;
@@ -830,31 +834,142 @@ public class FloatService extends Service {
     }
 
     private void send() {
-        String q = questionEdit.getText().toString().trim();
         if (CopilotTone.esc(this) && CopilotTone.level(this) < 4) {
             CopilotTone.setLevel(this, CopilotTone.level(this) + 1);
             updateFire();
             toast("🔥 自动升档 → "
                     + CopilotTone.byKey(CopilotTone.sceneKey(this)).levels[CopilotTone.level(this)]);
         }
-        String sys = CopilotTone.systemPrompt(this);
-        String suffix = "\n先输出一行意图分析：以「识别：」开头，25字内说清对方这句话是什么意思、带什么情绪、这球该怎么接。"
-                + "\n然后再输出3条候选回复，每条单独一行，不要编号不要多余解释。";
-        if (lastImageBase64 != null) {
-            resultView.setText("回答中…");
-            ApiClient.get().askImage(this, sys, q + suffix, lastImageBase64, new ApiClient.Callback() {
-                @Override public void onResult(String text) { onCandidates(text); }
-                @Override public void onError(String text) { resultView.setText(text); }
-            });
-        } else if (!q.isEmpty()) {
-            resultView.setText("回答中…");
-            ApiClient.get().askText(this, sys, q + suffix, new ApiClient.Callback() {
-                @Override public void onResult(String text) { onCandidates(text); }
-                @Override public void onError(String text) { resultView.setText(text); }
-            });
-        } else {
+        generateMatrix();
+    }
+
+    // ---- 候选矩阵：一次算完 方向×档位×3条，之后拖杆/切方向零等待 ----
+
+    private String inputKey() {
+        if (lastImageBase64 != null)
+            return "img:" + lastImageBase64.length() + ":" + Integer.toHexString(lastImageBase64.hashCode());
+        String q = questionEdit != null ? questionEdit.getText().toString().trim() : "";
+        return "txt:" + q;
+    }
+
+    private void generateMatrix() {
+        String q = questionEdit != null ? questionEdit.getText().toString().trim() : "";
+        if (lastImageBase64 == null && q.isEmpty()) {
             toast("先粘贴文字，或者点截图");
+            return;
         }
+        final String sys = CopilotTone.matrixSystemPrompt(this);
+        final String user = (q.isEmpty() ? "" : q + "\n") + CopilotTone.matrixInstructions(this);
+        final String key = inputKey();
+        final String style = CopilotTone.style(this);
+        toneMatrix = null;
+        matrixLoading = true;
+        toneMatrixKey = key;
+        toneMatrixStyle = style;
+        CopilotTone.Scene s = CopilotTone.byKey(CopilotTone.sceneKey(this));
+        if (resultView != null) {
+            resultView.setText("🤖 思考中…一次算完【" + style + "】" + s.dirs.length + "方向×5档 全部候选");
+            resultView.setTextColor(Theme.hint(this));
+        }
+        if (candidateBox != null) candidateBox.removeAllViews();
+        ApiClient.Callback cb = new ApiClient.Callback() {
+            @Override public void onResult(String text) { onMatrix(text, key, style); }
+            @Override public void onError(String text) {
+                matrixLoading = false;
+                if (resultView != null) resultView.setText(text);
+            }
+        };
+        if (lastImageBase64 != null) ApiClient.get().askImage(this, sys, user, lastImageBase64, cb);
+        else ApiClient.get().askText(this, sys, user, cb);
+    }
+
+    private void onMatrix(String text, String key, String style) {
+        matrixLoading = false;
+        java.util.LinkedHashMap<String, java.util.List<String>> m = new java.util.LinkedHashMap<>();
+        String analysis = "";
+        for (String line : text.split("\n")) {
+            String s = line.trim();
+            if (s.isEmpty()) continue;
+            if (analysis.isEmpty() && (s.startsWith("识别") || s.startsWith("🤖"))) {
+                analysis = s.replaceFirst("^(🤖|识别)\\s*[:：]?\\s*", "");
+                continue;
+            }
+            String[] p = s.split("\\|");
+            if (p.length >= 3) {
+                String d = p[0].trim();
+                int lv;
+                try { lv = Integer.parseInt(p[1].trim()); } catch (Exception e) { continue; }
+                java.util.List<String> cs = new java.util.ArrayList<>();
+                for (String part : p[2].split("\\s*/\\s*")) {
+                    String t = part.trim().replaceFirst("^[0-9]+[、\\.\\)）]\\s*", "");
+                    if (!t.isEmpty()) cs.add(t);
+                    if (cs.size() >= 3) break;
+                }
+                if (!cs.isEmpty() && lv >= 0 && lv <= 4) m.put(d + "|" + lv, cs);
+            }
+        }
+        toneMatrix = m;
+        toneMatrixKey = key;
+        toneMatrixStyle = style;
+        lastAnalysis = analysis;
+        getSharedPreferences(Config.PREFS, MODE_PRIVATE).edit()
+                .putString("last_analysis", analysis).apply();
+        if (aiNoteView != null) {
+            if (analysis.isEmpty()) {
+                aiNoteView.setVisibility(View.GONE);
+            } else {
+                aiNoteView.setText("🤖 " + analysis);
+                aiNoteView.setVisibility(View.VISIBLE);
+            }
+        }
+        android.util.Log.i("FloatAsk", "onMatrix: cells=" + m.size() + " analysis=" + analysis.length());
+        renderCandsFromMatrix();
+    }
+
+    private java.util.List<String> matrixCell(String dir, int lv) {
+        if (toneMatrix == null) return null;
+        int[] order = {lv, lv - 1, lv + 1, lv - 2, lv + 2};
+        for (int o : order) {
+            if (o < 0 || o > 4) continue;
+            java.util.List<String> c = toneMatrix.get(dir + "|" + o);
+            if (c != null && !c.isEmpty()) return c;
+        }
+        for (int i = 0; i <= 4; i++) {
+            java.util.List<String> c = toneMatrix.get(dir + "|" + i);
+            if (c != null && !c.isEmpty()) return c;
+        }
+        return null;
+    }
+
+    private void renderCandsFromMatrix() {
+        if (matrixLoading) {
+            if (resultView != null) resultView.setText("🤖 思考中…");
+            return;
+        }
+        if (toneMatrix == null) {
+            boolean hasInput = lastImageBase64 != null
+                    || (questionEdit != null && !questionEdit.getText().toString().trim().isEmpty());
+            if (hasInput && !inputKey().equals(toneMatrixKey)) {
+                generateMatrix();
+                return;
+            }
+            candidates.clear();
+            if (candidateBox != null) candidateBox.removeAllViews();
+            if (resultView != null) {
+                resultView.setText("候选会出在这里。粘贴文字或截个图，定好调，点替我说。");
+                resultView.setTextColor(Theme.hint(this));
+            }
+            return;
+        }
+        String dir = CopilotTone.dir(this);
+        int lv = CopilotTone.level(this);
+        java.util.List<String> cell = matrixCell(dir, lv);
+        candidates.clear();
+        if (cell != null) candidates.addAll(cell);
+        selectedCandidate = 0;
+        selectedAnswer = candidates.isEmpty() ? "" : candidates.get(0);
+        lastAnswer = selectedAnswer;
+        showCandidates();
     }
 
     private void onCandidates(String text) {
@@ -917,7 +1032,11 @@ public class FloatService extends Service {
             rowBg.setStroke(dp(1), i == selectedCandidate ? Color.argb(0, 0, 0, 0) : Theme.fieldStroke(this));
             row.setBackground(rowBg);
             TextView tv = new TextView(this);
-            tv.setText((i + 1) + ". " + candidates.get(i));
+            String lenTag = "";
+            if (candidates.size() == 3) {
+                lenTag = new String[]{"短", "中", "长"}[i] + " · ";
+            }
+            tv.setText((i + 1) + ". " + lenTag + candidates.get(i));
             tv.setTextColor(i == selectedCandidate ? Color.WHITE : Theme.text(this));
             tv.setTextSize(12f);
             tv.setPadding(dp(6), dp(4), dp(4), dp(4));
@@ -1100,6 +1219,7 @@ public class FloatService extends Service {
             if (lv > 0) {
                 CopilotTone.setLevel(this, lv - 1);
                 updateFire();
+                renderCandsFromMatrix();
                 toast("🧊 压住 → " + CopilotTone.byKey(CopilotTone.sceneKey(this)).levels[CopilotTone.level(this)]);
             }
         });
@@ -1133,6 +1253,7 @@ public class FloatService extends Service {
                 if (!fromUser) return;
                 CopilotTone.setLevel(FloatService.this, progress);
                 updateFire();
+                renderCandsFromMatrix();
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {}
             @Override public void onStopTrackingTouch(SeekBar sb) {}
@@ -1281,6 +1402,9 @@ public class FloatService extends Service {
                         CopilotTone.setSceneKey(FloatService.this, s.key);
                         renderTone();
                         updateFire();
+                        toneMatrix = null;
+                        toneMatrixKey = "";
+                        renderCandsFromMatrix();
                     });
         }
         wrapChips(toneSceneRow);
@@ -1293,6 +1417,7 @@ public class FloatService extends Service {
             chip(dirRow, d, d.equals(curDir), false, v -> {
                 CopilotTone.setDir(FloatService.this, d);
                 renderTone();
+                renderCandsFromMatrix();
             });
         }
         wrapChips(toneDirRow);
@@ -1304,6 +1429,11 @@ public class FloatService extends Service {
             chip(styleRow, st, st.equals(curStyle), false, v -> {
                 CopilotTone.setStyle(FloatService.this, st);
                 renderTone();
+                if (toneMatrix != null && !st.equals(toneMatrixStyle)) {
+                    toneMatrix = null;
+                    toneMatrixKey = "";
+                }
+                renderCandsFromMatrix();
             });
         }
         wrapChips(toneStyleRow);

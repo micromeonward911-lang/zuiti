@@ -126,11 +126,11 @@ public final class CopilotTone {
     public static void setStyle(Context c, String st) { prefs(c).edit().putString("tone_style", st).apply(); }
 
     public static int level(Context c) {
-        int lv = prefs(c).getInt("tone_level", 2);
+        int lv = prefs(c).getInt("tone_level_" + sceneKey(c), 2);
         return Math.max(0, Math.min(4, lv));
     }
     public static void setLevel(Context c, int lv) {
-        prefs(c).edit().putInt("tone_level", Math.max(0, Math.min(4, lv))).apply();
+        prefs(c).edit().putInt("tone_level_" + sceneKey(c), Math.max(0, Math.min(4, lv))).apply();
     }
 
     public static boolean esc(Context c) { return prefs(c).getBoolean("tone_esc", false); }
@@ -152,6 +152,36 @@ public final class CopilotTone {
           .append("；风格：").append(style(c)).append("。\n");
         sb.append(s.toneLine).append("\n");
         if (s.hot) sb.append("现在是吵架/怼人模式：火力档压过礼貌，往右有多狠写多狠。\n");
+        return sb.toString();
+    }
+
+    /** 矩阵生成 system prompt：场景+风格+档位语义，不定死单个方向/档。 */
+    public static String matrixSystemPrompt(Context c) {
+        Scene s = byKey(sceneKey(c));
+        StringBuilder sb = new StringBuilder();
+        sb.append("你是Big哥的微信嘴替：看着他发来的聊天截图或文字，替他说出回复。")
+          .append("要求：口语、像真人发微信、短句、接得上对方的话，不解释、不客套、不复读原话。\n");
+        sb.append("定调——场景：").append(s.label).append("；").append(s.meter)
+          .append("（0=").append(s.levels[0]).append(" 1=").append(s.levels[1])
+          .append(" 2=").append(s.levels[2]).append(" 3=").append(s.levels[3])
+          .append(" 4=").append(s.levels[4]).append("，2=中性基准）；风格：").append(style(c)).append("。\n");
+        sb.append(s.toneLine).append("\n");
+        if (s.hot) sb.append("吵架/怼人模式：火力档压过礼貌，越往右越狠。\n");
+        return sb.toString();
+    }
+
+    /** 矩阵指令（拼在用户输入后面）：意图分析行 + 方向×档位全矩阵。 */
+    public static String matrixInstructions(Context c) {
+        Scene s = byKey(sceneKey(c));
+        StringBuilder sb = new StringBuilder();
+        sb.append("先输出一行意图分析：以「识别：」开头，25字内说清对方是什么意思、带什么情绪、这球怎么接。\n");
+        sb.append("再输出候选矩阵，每行一条，格式：方向|档位|候选1 / 候选2 / 候选3\n");
+        sb.append("方向共").append(s.dirs.length).append("个：").append(String.join("、", s.dirs)).append("\n");
+        sb.append("档位：0=").append(s.levels[0]).append(" 1=").append(s.levels[1])
+          .append(" 2=").append(s.levels[2]).append(" 3=").append(s.levels[3])
+          .append(" 4=").append(s.levels[4]).append("\n");
+        sb.append("每个方向×每个档位都要一行，共").append(s.dirs.length * 5)
+          .append("行，不要跳行不要编号不要多余解释。每格3条按长度分档：候选1=短（一句话、自由发挥）、候选2=中等（50字上下）、候选3=长（100字以内）——长度必须拉开，别全是短句；三条都要口语、接得上话。\n");
         return sb.toString();
     }
 }
