@@ -377,9 +377,11 @@ public class FloatService extends Service {
 
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Color.rgb(20, 20, 24));
+        LinearLayout svInner = new LinearLayout(this);
+        svInner.setOrientation(LinearLayout.VERTICAL);
         candidateBox = new LinearLayout(this);
         candidateBox.setOrientation(LinearLayout.VERTICAL);
-        sv.addView(candidateBox);
+        svInner.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Color.WHITE);
         resultView.setTextSize(14);
@@ -390,7 +392,8 @@ public class FloatService extends Service {
         } else {
             resultView.setText(lastAnswer);
         }
-        sv.addView(resultView);
+        svInner.addView(resultView);
+        sv.addView(svInner);
         right.addView(sv, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(320)));
         if (!wide) {
