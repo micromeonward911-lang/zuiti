@@ -383,7 +383,8 @@ public class FloatService extends Service {
                     ((Button) tv).setTextColor(k == idx ? Color.WHITE : Theme.accentText(this));
                 }
             });
-            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(30), 1);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(38), 1);
+            tb.setPadding(dp(2), dp(4), dp(2), dp(4));
             tb.setLayoutParams(tlp);
             tabs.addView(tb);
         }
