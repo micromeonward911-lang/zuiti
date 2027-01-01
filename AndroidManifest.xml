@@ -17,6 +17,7 @@
 
     <application
         android:label="嘴替"
+        android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true"
         android:allowBackup="true">
         <activity
