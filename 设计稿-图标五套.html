@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · 图标五套</title>
+<style>
+  body { background:#0e0e11; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:18px; }
+  .grid { display:flex; gap:26px; flex-wrap:wrap; }
+  .col { width:220px; }
+  .tag { font-size:14px; font-weight:700; margin:0 0 2px; }
+  .desc { font-size:12px; color:#999; margin-bottom:10px; line-height:1.5; }
+  .row { display:flex; gap:14px; align-items:center; }
+  .cap { font-size:11px; color:#777; margin-top:6px; }
+  .logo { width:100%; height:100%; object-fit:cover; display:block; }
+  /* 悬浮球尺寸 52dp 预览 ~ 64px */
+  .ball { width:64px; height:64px; position:relative; overflow:hidden; }
+  /* APK 图标 108dp 预览 ~ 96px squircle */
+  .icon { width:96px; height:96px; border-radius:24px; overflow:hidden; position:relative; }
+  .glassring { border:1.5px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); backdrop-filter:blur(8px); }
+</style>
+</head>
+<body>
+<h1>嘴替 · 图标五套（基于水獭 logo）</h1>
+<div class="sub">每套含悬浮球（左小）和 APK 图标（右大）。挑一套，或混搭。</div>
+
+<div class="grid">
+  <div class="col">
+    <div class="tag">I1 · 原图圆切（现状）</div>
+    <div class="desc">logo 直接圆形裁切。最忠实原图，黑底在圆里也成立。</div>
+    <div class="row">
+      <div class="ball" style="border-radius:50%; box-shadow:0 6px 14px rgba(0,0,0,.5);"><img class="logo" src="res/drawable/zuiti_logo.png"></div>
+      <div class="icon" style="border-radius:24px;"><img class="logo" src="res/drawable/zuiti_logo.png"></div>
+    </div>
+    <div class="cap">球 / APK 图标</div>
+  </div>
+
+  <div class="col">
+    <div class="tag">I2 · 玻璃圆托</div>
+    <div class="desc">玻璃圆底托 logo，发丝高光。和面板玻璃风格统一。</div>
+    <div class="row">
+      <div class="ball glassring" style="border-radius:50%; display:flex; align-items:center; justify-content:center;"><img class="logo" style="width:78%; height:78%; border-radius:50%;" src="res/drawable/zuiti_logo.png"></div>
+      <div class="icon glassring" style="display:flex; align-items:center; justify-content:center;"><img style="width:80%; height:80%; object-fit:cover; border-radius:18px;" src="res/drawable/zuiti_logo.png"></div>
+    </div>
+    <div class="cap">球 / APK 图标</div>
+  </div>
+
+  <div class="col">
+    <div class="tag">I3 · 圆角方章</div>
+    <div class="desc">深底 squircle + logo + 细描边。像印章，稳。</div>
+    <div class="row">
+      <div class="ball" style="border-radius:16px; background:#14181f; border:1.5px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;"><img style="width:82%; height:82%; object-fit:cover; border-radius:10px;" src="res/drawable/zuiti_logo.png"></div>
+      <div class="icon" style="border-radius:24px; background:#14181f; border:1.5px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;"><img style="width:82%; height:82%; object-fit:cover; border-radius:16px;" src="res/drawable/zuiti_logo.png"></div>
+    </div>
+    <div class="cap">球 / APK 图标</div>
+  </div>
+
+  <div class="col">
+    <div class="tag">I4 · 单色剪影+品牌环</div>
+    <div class="desc">logo 压暗做剪影，外面一圈 KTM 橙。识别度高，夜里有光。</div>
+    <div class="row">
+      <div class="ball" style="border-radius:50%; background:#0a1220; border:2px solid #ff6a00; display:flex; align-items:center; justify-content:center;"><img style="width:76%; height:76%; object-fit:cover; border-radius:50%; filter:brightness(.7) saturate(.8);" src="res/drawable/zuiti_logo.png"></div>
+      <div class="icon" style="border-radius:24px; background:#0a1220; border:2px solid #ff6a00; display:flex; align-items:center; justify-content:center;"><img style="width:78%; height:78%; object-fit:cover; border-radius:18px; filter:brightness(.7) saturate(.8);" src="res/drawable/zuiti_logo.png"></div>
+    </div>
+    <div class="cap">球 / APK 图标</div>
+  </div>
+
+  <div class="col">
+    <div class="tag">I5 · 徽章+替字角标</div>
+    <div class="desc">logo 缩小居中，右下角一个 KTM 橙「替」字角标。点明是嘴替。</div>
+    <div class="row">
+      <div class="ball" style="border-radius:50%; background:#18181e; border:1.5px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;">
+        <img style="width:64%; height:64%; object-fit:cover; border-radius:50%;" src="res/drawable/zuiti_logo.png">
+        <span style="position:absolute; right:2px; bottom:2px; width:22px; height:22px; border-radius:50%; background:#ff6a00; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center;">替</span>
+      </div>
+      <div class="icon" style="border-radius:24px; background:#18181e; border:1.5px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;">
+        <img style="width:68%; height:68%; object-fit:cover; border-radius:16px;" src="res/drawable/zuiti_logo.png">
+        <span style="position:absolute; right:6px; bottom:6px; width:30px; height:30px; border-radius:50%; background:#ff6a00; color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center;">替</span>
+      </div>
+    </div>
+    <div class="cap">球 / APK 图标</div>
+  </div>
+</div>
+</body>
+</html>
