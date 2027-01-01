@@ -303,9 +303,9 @@ public class FloatService extends Service {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
-        panelBg.setColor(Color.rgb(24, 24, 30));
+        panelBg.setColor(Color.argb(26, 255, 255, 255));
         panelBg.setCornerRadius(dp(18));
-        panelBg.setStroke(dp(1), Color.argb(60, 255, 255, 255));
+        panelBg.setStroke(dp(1), Color.argb(61, 255, 255, 255));
         panel.setBackground(panelBg);
         panel.setPadding(dp(12), dp(12), dp(12), dp(12));
 
@@ -464,9 +464,9 @@ public class FloatService extends Service {
         questionEdit.setTextColor(Color.WHITE);
         questionEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
         android.graphics.drawable.GradientDrawable inputBg = new android.graphics.drawable.GradientDrawable();
-        inputBg.setColor(Color.rgb(38, 38, 46));
+        inputBg.setColor(Color.argb(20, 255, 255, 255));
         inputBg.setCornerRadius(dp(10));
-        inputBg.setStroke(dp(1), Color.argb(40, 255, 255, 255));
+        inputBg.setStroke(dp(1), Color.argb(26, 255, 255, 255));
         questionEdit.setBackground(inputBg);
         questionEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
         questionEdit.setMinLines(2);
@@ -575,7 +575,7 @@ public class FloatService extends Service {
         b.setAllCaps(false);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         if (primary) {
-            bg.setColors(new int[]{Color.rgb(56, 130, 246), Color.rgb(139, 92, 246)});
+            bg.setColor(Color.rgb(255, 106, 0));
             bg.setOrientation(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT);
         } else {
             bg.setColor(Color.rgb(38, 38, 46));
@@ -890,12 +890,13 @@ public class FloatService extends Service {
             row.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
             rowBg.setColor(i == selectedCandidate
-                    ? Color.rgb(56, 130, 246) : Color.rgb(32, 32, 40));
+                    ? Color.rgb(255, 106, 0) : Color.argb(20, 255, 255, 255));
             rowBg.setCornerRadius(dp(10));
+            rowBg.setStroke(dp(1), i == selectedCandidate ? Color.argb(0, 0, 0, 0) : Color.argb(26, 255, 255, 255));
             row.setBackground(rowBg);
             TextView tv = new TextView(this);
             tv.setText((i + 1) + ". " + candidates.get(i));
-            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(180, 255, 255, 255));
+            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(217, 255, 255, 255));
             tv.setTextSize(13);
             tv.setPadding(dp(10), dp(8), dp(4), dp(8));
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));

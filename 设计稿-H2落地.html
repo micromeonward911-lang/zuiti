@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · H2 落地稿（基于现状）</title>
+<style>
+  body { background:#0e0e11; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:16px; line-height:1.6; }
+  .row { display:flex; gap:28px; flex-wrap:wrap; }
+  .cap { font-size:12px; color:#999; margin-bottom:8px; }
+  .phone { background:#0b0b0e; border:1px solid #2a2a32; border-radius:30px; padding:14px; }
+  .screen { background:linear-gradient(150deg,#3a3230,#1c1715); border-radius:22px; width:340px; height:640px; position:relative; overflow:hidden; padding:12px; }
+  /* H2：玻璃面板、单色标签、唯一橙色 */
+  .panel { position:absolute; left:10px; right:10px; top:96px;
+           background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24);
+           backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+           border-radius:20px; padding:12px; box-shadow:0 10px 26px rgba(0,0,0,.4); }
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .hdr b { font-size:14px; color:#fff; }
+  .st { font-size:10px; color:#7ee2a8; }
+  .x { font-size:13px; color:rgba(255,255,255,.55); }
+  .tabs { display:flex; gap:4px; margin-bottom:8px; }
+  .tab { flex:1; text-align:center; font-size:11px; padding:7px 2px; border-radius:9px; color:rgba(255,255,255,.7); }
+  .tab.on { background:#ff6a00; color:#fff; }
+  .in { border-radius:10px; padding:9px 10px; font-size:12px; margin-bottom:8px;
+        background:rgba(255,255,255,.08); color:rgba(255,255,255,.45); border:1px solid rgba(255,255,255,.10); }
+  .thumb { width:96px; height:64px; border-radius:10px; margin-bottom:8px;
+           background:linear-gradient(140deg,#5a4a3a,#2a221c); border:1px solid rgba(255,255,255,.14); }
+  .btnrow { display:flex; gap:6px; margin-bottom:8px; }
+  .btn { flex:1; text-align:center; font-size:11px; padding:9px 2px; border-radius:9px;
+         background:rgba(255,255,255,.08); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.12); }
+  .btn.p { background:#ff6a00; color:#fff; border:none; }
+  .c { border-radius:9px; padding:8px 10px; margin-bottom:6px; display:flex; gap:6px; align-items:center;
+       font-size:11px; line-height:1.45; background:rgba(255,255,255,.08); color:rgba(255,255,255,.85);
+       border:1px solid rgba(255,255,255,.10); }
+  .c.sel { background:#ff6a00; color:#fff; border:none; }
+  .ci { font-size:9px; border-radius:6px; padding:2px 6px; border:1px solid rgba(255,255,255,.35); }
+  .c.sel .ci { border-color:rgba(255,255,255,.6); }
+  /* 磨砂球 */
+  .ball { position:absolute; right:12px; top:22px; width:52px; height:52px; border-radius:50%;
+          background:rgba(22,26,34,.45); border:2px solid #ff6a00;
+          backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+          display:flex; align-items:center; justify-content:center;
+          box-shadow:0 8px 18px rgba(0,0,0,.5); }
+  .ball::before { content:""; position:absolute; left:6px; right:6px; top:5px; height:40%;
+          border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)); }
+  .ball span { position:relative; font-size:15px; color:#fff; }
+  .note { font-size:12px; color:#999; margin-top:10px; line-height:1.7; max-width:640px; }
+</style>
+</head>
+<body>
+<h1>嘴替 · H2 落地稿（基于现状）</h1>
+<div class="sub">现状结构不变：头部、四分页、输入、截图按钮行、候选带复制插入。样式换 H2：玻璃面板、单色标签、唯一橙色是主按钮/选中态/当前分页。球=磨砂玻璃+橙环。</div>
+
+<div class="row">
+  <div>
+    <div class="cap">面板展开</div>
+    <div class="phone"><div class="screen">
+      <div class="panel">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="tabs">
+          <div class="tab on">回复</div>
+          <div class="tab">链接</div>
+          <div class="tab">文件</div>
+          <div class="tab">任务</div>
+        </div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="thumb"></div>
+        <div class="btnrow">
+          <div class="btn">截图</div>
+          <div class="btn">最新截图</div>
+          <div class="btn p">替我说</div>
+        </div>
+        <div class="c sel">收到，灯没看到就行，账单日一起结。<span class="ci">复制</span><span class="ci">插入</span></div>
+        <div class="c">好的老板，轮胎到了叫我，周末过去装。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball"><span>替</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="note">
+落地说明：玻璃面板用半透明底加模糊（Android 12+ RenderEffect，低透明设置退化成不透明底）。
+橙色只出现在三处：当前分页、替我说、选中的候选。其余全部单色。
+分页和候选的行高、内边距维持现状的紧凑档，不改尺寸。
+</div>
+</body>
+</html>
