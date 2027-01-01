@@ -1,4 +1,4 @@
-package com.heunions.floatask;
+package com.zuiti.floatask;
 
 import android.app.Activity;
 import android.content.Intent;
