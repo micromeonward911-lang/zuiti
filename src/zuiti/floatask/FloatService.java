@@ -60,6 +60,12 @@ public class FloatService extends Service {
     private ImageView previewView;
     private String lastImageBase64;
     private String lastAnswer = "";
+    private String selectedAnswer = "";
+    private java.util.List<String> candidates = new java.util.ArrayList<>();
+    private int selectedCandidate = 0;
+    private View chipView;
+    private WindowManager.LayoutParams chipParams;
+    private LinearLayout candidateBox;
     private Bitmap lastImageBitmap;
     private long lastPickedId = -1;
     private android.database.ContentObserver screenshotObserver;
@@ -141,6 +147,7 @@ public class FloatService extends Service {
         }
         remove(panelView);
         remove(ballView);
+        remove(chipView);
         super.onDestroy();
     }
 
@@ -313,13 +320,19 @@ public class FloatService extends Service {
             }
         });
         Button shot = addButton(row, "截图", v -> requestScreenshot());
-        Button send = addButton(row, "发送", v -> send(), true);
+        Button send = addButton(row, "替我说", v -> send(), true);
         Button copy = addButton(row, "复制答案", v -> {
-            if (resultView != null && resultView.getText().length() > 0) {
-                getSystemService(ClipboardManager.class)
-                        .setPrimaryClip(ClipData.newPlainText("answer", resultView.getText()));
-                toast("答案已复制");
+            String answer = selectedAnswer.isEmpty()
+                    ? (resultView != null ? resultView.getText().toString().trim() : "")
+                    : selectedAnswer;
+            if (answer.isEmpty()) {
+                toast("先生成一个答案");
+                return;
             }
+            getSystemService(ClipboardManager.class)
+                    .setPrimaryClip(ClipData.newPlainText("answer", answer));
+            toast("已复制，面板缩小了，点图标展开");
+            shrinkToChip();
         });
         Button close = addButton(row, "关闭", v -> remove(panelView));
 
@@ -333,7 +346,9 @@ public class FloatService extends Service {
         row3.setOrientation(LinearLayout.HORIZONTAL);
         panel.addView(row3);
         addButton(row3, "插入到输入框", v -> {
-            String answer = resultView != null ? resultView.getText().toString().trim() : "";
+            String answer = selectedAnswer.isEmpty()
+                    ? (resultView != null ? resultView.getText().toString().trim() : "")
+                    : selectedAnswer;
             if (answer.isEmpty()) {
                 toast("先生成一个答案");
                 return;
@@ -355,17 +370,23 @@ public class FloatService extends Service {
 
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Color.rgb(20, 20, 24));
+        LinearLayout svInner = new LinearLayout(this);
+        svInner.setOrientation(LinearLayout.VERTICAL);
+        candidateBox = new LinearLayout(this);
+        candidateBox.setOrientation(LinearLayout.VERTICAL);
+        svInner.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Color.WHITE);
         resultView.setTextSize(14);
         resultView.setPadding(dp(12), dp(12), dp(12), dp(12));
         if (lastAnswer.isEmpty()) {
-            resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点发送。");
+            resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点替我说。");
             resultView.setTextColor(Color.argb(140, 255, 255, 255));
         } else {
             resultView.setText(lastAnswer);
         }
-        sv.addView(resultView);
+        svInner.addView(resultView);
+        sv.addView(svInner);
         LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, isLargeDisplay() ? dp(600) : dp(420));
         svLp.topMargin = dp(8);
@@ -672,21 +693,101 @@ public class FloatService extends Service {
 
     private void send() {
         String q = questionEdit.getText().toString().trim();
+        String suffix = "\n生成3条候选回复，每条单独一行，不要编号不要多余解释。";
         if (lastImageBase64 != null) {
             resultView.setText("回答中…");
-            ApiClient.get().askImage(this, q, lastImageBase64, new ApiClient.Callback() {
-                @Override public void onResult(String text) { lastAnswer = text; resultView.setText(text); }
-                @Override public void onError(String text) { lastAnswer = text; resultView.setText(text); }
+            ApiClient.get().askImage(this, q + suffix, lastImageBase64, new ApiClient.Callback() {
+                @Override public void onResult(String text) { onCandidates(text); }
+                @Override public void onError(String text) { resultView.setText(text); }
             });
         } else if (!q.isEmpty()) {
             resultView.setText("回答中…");
-            ApiClient.get().askText(this, q, new ApiClient.Callback() {
-                @Override public void onResult(String text) { lastAnswer = text; resultView.setText(text); }
-                @Override public void onError(String text) { lastAnswer = text; resultView.setText(text); }
+            ApiClient.get().askText(this, q + suffix, new ApiClient.Callback() {
+                @Override public void onResult(String text) { onCandidates(text); }
+                @Override public void onError(String text) { resultView.setText(text); }
             });
         } else {
             toast("先粘贴文字，或者点截图");
         }
+    }
+
+    private void onCandidates(String text) {
+        candidates.clear();
+        for (String line : text.split("\n")) {
+            String s = line.trim();
+            if (s.isEmpty()) continue;
+            s = s.replaceFirst("^[0-9１２３一二三]+[、\\.\\)）]\\s*", "");
+            candidates.add(s);
+            if (candidates.size() >= 3) break;
+        }
+        selectedCandidate = 0;
+        lastAnswer = candidates.isEmpty() ? text : candidates.get(0);
+        selectedAnswer = lastAnswer;
+        showCandidates();
+    }
+
+    private void showCandidates() {
+        if (candidateBox != null) candidateBox.removeAllViews();
+        if (candidates.size() <= 1) {
+            if (resultView != null) resultView.setText(selectedAnswer);
+            return;
+        }
+        if (resultView != null) resultView.setText("");
+        for (int i = 0; i < candidates.size(); i++) {
+            final int idx = i;
+            TextView tv = new TextView(this);
+            tv.setText((i + 1) + ". " + candidates.get(i));
+            tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(180, 255, 255, 255));
+            tv.setTextSize(14);
+            tv.setPadding(dp(12), dp(10), dp(12), dp(10));
+            android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
+            rowBg.setColor(i == selectedCandidate
+                    ? Color.rgb(56, 130, 246) : Color.rgb(32, 32, 40));
+            rowBg.setCornerRadius(dp(12));
+            tv.setBackground(rowBg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = dp(6);
+            lp.leftMargin = dp(8);
+            lp.rightMargin = dp(8);
+            tv.setLayoutParams(lp);
+            tv.setOnClickListener(v -> {
+                selectedCandidate = idx;
+                selectedAnswer = candidates.get(idx);
+                showCandidates();
+            });
+            candidateBox.addView(tv);
+        }
+    }
+
+    private void shrinkToChip() {
+        remove(panelView);
+        if (chipView != null) remove(chipView);
+        Button chip = new Button(this);
+        chip.setText("嘴替·展开");
+        chip.setTextColor(Color.WHITE);
+        chip.setTextSize(13);
+        chip.setAllCaps(false);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Color.rgb(38, 38, 46));
+        bg.setStroke(dp(1), Color.argb(80, 255, 255, 255));
+        bg.setCornerRadius(dp(20));
+        chip.setBackground(bg);
+        chip.setPadding(dp(14), dp(6), dp(14), dp(6));
+        chip.setOnClickListener(v -> {
+            remove(chipView);
+            showPanel();
+        });
+        chipParams = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT);
+        chipParams.gravity = Gravity.TOP | Gravity.START;
+        chipParams.x = getScreenWidth() - dp(160) - dp(12);
+        chipParams.y = dp(120);
+        chipView = chip;
+        wm.addView(chipView, chipParams);
     }
 
     private void remove(View v) {
@@ -694,6 +795,7 @@ public class FloatService extends Service {
             try { wm.removeView(v); } catch (Exception ignored) {}
             if (v == panelView) panelView = null;
             if (v == ballView) ballView = null;
+            if (v == chipView) chipView = null;
         }
     }
 
