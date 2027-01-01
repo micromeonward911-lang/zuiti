@@ -335,9 +335,121 @@ public class FloatService extends Service {
         panel.addView(header);
 
         boolean wide = isLargeDisplay();
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        panel.addView(tabs, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout contentHolder = new FrameLayout(this);
+        panel.addView(contentHolder, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout tabReply = new LinearLayout(this);
+        tabReply.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tabLink = new LinearLayout(this);
+        tabLink.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tabFile = new LinearLayout(this);
+        tabFile.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tabTask = new LinearLayout(this);
+        tabTask.setOrientation(LinearLayout.VERTICAL);
+        contentHolder.addView(tabReply);
+        contentHolder.addView(tabLink);
+        contentHolder.addView(tabFile);
+        contentHolder.addView(tabTask);
+        tabLink.setVisibility(View.GONE);
+        tabFile.setVisibility(View.GONE);
+        tabTask.setVisibility(View.GONE);
+
+        final String[] tabNames = {"回复", "链接", "文件", "任务"};
+        final LinearLayout[] tabViews = {tabReply, tabLink, tabFile, tabTask};
+        for (int ti = 0; ti < 4; ti++) {
+            final int idx = ti;
+            Button tb = new Button(this);
+            tb.setText(tabNames[idx]);
+            tb.setTextSize(11);
+            tb.setAllCaps(false);
+            tb.setTextColor(idx == 0 ? Color.WHITE : Color.argb(170, 255, 255, 255));
+            android.graphics.drawable.GradientDrawable tbg = new android.graphics.drawable.GradientDrawable();
+            tbg.setColor(idx == 0 ? Color.rgb(255, 106, 0) : Color.argb(0, 0, 0, 0));
+            tbg.setCornerRadius(dp(9));
+            tb.setBackground(tbg);
+            tb.setOnClickListener(v -> {
+                for (int k = 0; k < 4; k++) tabViews[k].setVisibility(k == idx ? View.VISIBLE : View.GONE);
+                for (int k = 0; k < 4; k++) {
+                    View tv = tabs.getChildAt(k);
+                    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                    g.setColor(k == idx ? Color.rgb(255, 106, 0) : Color.argb(0, 0, 0, 0));
+                    g.setCornerRadius(dp(9));
+                    tv.setBackground(g);
+                    ((Button) tv).setTextColor(k == idx ? Color.WHITE : Color.argb(170, 255, 255, 255));
+                }
+            });
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, dp(30), 1);
+            tb.setLayoutParams(tlp);
+            tabs.addView(tb);
+        }
+
+        EditText linkEdit = new EditText(this);
+        linkEdit.setHint("粘贴链接，比如视频或文章地址…");
+        linkEdit.setTextColor(Color.WHITE);
+        linkEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
+        linkEdit.setMinLines(1);
+        linkEdit.setMaxLines(2);
+        android.graphics.drawable.GradientDrawable linkBg = new android.graphics.drawable.GradientDrawable();
+        linkBg.setColor(Color.rgb(38, 38, 46));
+        linkBg.setCornerRadius(dp(10));
+        linkEdit.setBackground(linkBg);
+        linkEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
+        tabLink.addView(linkEdit);
+        TextView linkResult = new TextView(this);
+        linkResult.setTextColor(Color.WHITE);
+        linkResult.setTextSize(12);
+        linkResult.setPadding(dp(4), dp(8), dp(4), dp(4));
+        tabLink.addView(linkResult);
+        LinearLayout linkRow = new LinearLayout(this);
+        linkRow.setOrientation(LinearLayout.HORIZONTAL);
+        tabLink.addView(linkRow);
+        addButton(linkRow, "下载视频", v -> {
+            linkResult.setText("处理中…");
+            ApiClient.get().askText(this, "这个链接帮我处理，能下载或阅读就说结论：" + linkEdit.getText(),
+                    new ApiClient.Callback() {
+                        @Override public void onResult(String t) { linkResult.setText(t); }
+                        @Override public void onError(String t) { linkResult.setText(t); }
+                    });
+        });
+        addButton(linkRow, "读内容", v -> {
+            linkResult.setText("处理中…");
+            ApiClient.get().askText(this, "读这个链接的内容，给我摘要：" + linkEdit.getText(),
+                    new ApiClient.Callback() {
+                        @Override public void onResult(String t) { linkResult.setText(t); }
+                        @Override public void onError(String t) { linkResult.setText(t); }
+                    });
+        });
+
+        TextView fileResult = new TextView(this);
+        fileResult.setTextColor(Color.WHITE);
+        fileResult.setTextSize(12);
+        fileResult.setPadding(dp(4), dp(8), dp(4), dp(4));
+        LinearLayout fileRow = new LinearLayout(this);
+        fileRow.setOrientation(LinearLayout.HORIZONTAL);
+        tabFile.addView(fileRow);
+        addButton(fileRow, "选文件", v -> {
+            Intent it = new Intent(Intent.ACTION_GET_CONTENT);
+            it.setType("*/*");
+            startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            fileResult.setText("选一个文件，读完会显示在这。");
+        });
+        tabFile.addView(fileResult);
+
+        TextView taskResult = new TextView(this);
+        taskResult.setTextColor(Color.WHITE);
+        taskResult.setTextSize(12);
+        taskResult.setPadding(dp(4), dp(8), dp(4), dp(4));
+        taskResult.setText("后台任务会列在这：下载、读文件、长处理。");
+        tabTask.addView(taskResult);
+
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
-        panel.addView(body, new LinearLayout.LayoutParams(
+        tabReply.addView(body, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         LinearLayout left = new LinearLayout(this);

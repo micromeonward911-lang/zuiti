@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘴替 · 玻璃十套布局</title>
+<style>
+  body { background:#0e0e11; color:#eee; font-family:-apple-system,"PingFang SC",sans-serif; margin:0; padding:24px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:#888; font-size:13px; margin-bottom:18px; }
+  .grid { display:flex; gap:20px; flex-wrap:wrap; }
+  .col { width:250px; }
+  .tag { font-size:13px; font-weight:700; margin:0 0 2px; }
+  .desc { font-size:11px; color:#999; margin-bottom:8px; line-height:1.5; }
+  .phone { background:#0b0b0e; border:1px solid #2a2a32; border-radius:22px; padding:10px; }
+  .screen { border-radius:14px; height:460px; position:relative; overflow:hidden; padding:8px;
+            background:linear-gradient(150deg,#2a3a55,#1a2233 55%,#141a26); }
+  .glass { background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.24);
+           backdrop-filter:blur(22px) saturate(1.4); -webkit-backdrop-filter:blur(22px) saturate(1.4);
+           box-shadow:0 8px 22px rgba(0,0,0,.35); }
+  .panel { position:absolute; padding:10px; }
+  .hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .hdr b { font-size:12px; color:#fff; }
+  .st { font-size:9px; color:#7ee2a8; }
+  .x { font-size:11px; color:rgba(255,255,255,.5); }
+  .in { border-radius:9px; padding:6px 8px; font-size:10px; margin-bottom:6px;
+        background:rgba(255,255,255,.08); color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.10); }
+  .row { display:flex; gap:5px; margin-bottom:6px; }
+  .b { flex:1; border-radius:9px; font-size:10px; text-align:center; padding:7px 2px;
+       background:rgba(255,255,255,.08); color:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.12); }
+  .bp { color:#fff; background:#ff6a00; border:none; }
+  .c { border-radius:9px; padding:6px 8px; margin-bottom:5px; display:flex; gap:5px; align-items:center;
+       font-size:10px; line-height:1.4; background:rgba(255,255,255,.08); color:rgba(255,255,255,.85);
+       border:1px solid rgba(255,255,255,.10); }
+  .c.sel { background:#ff6a00; color:#fff; border:none; }
+  .ci { font-size:8px; border-radius:5px; padding:1px 4px; border:1px solid rgba(255,255,255,.3); }
+  .ball { position:absolute; right:10px; top:16px; width:42px; height:42px; border-radius:50%;
+          background:rgba(22,26,34,.45); border:2px solid #ff6a00; display:flex; align-items:center;
+          justify-content:center; color:#fff; font-size:12px; backdrop-filter:blur(8px); }
+</style>
+</head>
+<body>
+<h1>嘴替 · 玻璃十套布局（基于 G1 / G5）</h1>
+<div class="sub">玻璃底 + 单色标签 + 一个 KTM 橙强调。布局各不同。</div>
+
+<div class="grid">
+  <div class="col"><div class="tag">H1 · 标准竖排（G1 基线）</div>
+    <div class="desc">输入在上，按钮一行，候选竖排。最稳。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+        <div class="c">好的老板，轮胎到了叫我。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H2 · 单色橙强调（G5 基线）</div>
+    <div class="desc">全单色，只有主按钮和选中态是橙。最像原生。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H3 · 候选横滑</div>
+    <div class="desc">候选横向滑动条，一屏看完不用滚。省高度。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div style="display:flex;gap:5px;overflow:hidden;">
+          <div class="c sel" style="min-width:120px;">收到，灯没看到就行。</div>
+          <div class="c" style="min-width:120px;">好的老板，轮胎到了叫我。</div>
+        </div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H4 · 对话气泡</div>
+    <div class="desc">候选做成聊天气泡，点一条=选它。最贴嘴替语义。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel" style="border-radius:12px 12px 12px 2px;">收到，灯没看到就行。</div>
+        <div class="c" style="border-radius:12px 2px 12px 12px;margin-left:24px;">好的老板，轮胎到了叫我。</div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H5 · 列表行</div>
+    <div class="desc">候选做列表行带分隔线，复制插入在行尾。信息密度高。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel" style="border-radius:0;border-left:3px solid #ff6a00;margin-bottom:0;">收到，灯没看到就行。</div>
+        <div class="c" style="border-radius:0;border-top:1px solid rgba(255,255,255,.08);margin-bottom:0;">好的老板，轮胎到了叫我。</div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H6 · 叠卡</div>
+    <div class="desc">候选叠成卡牌，点选展开当前那张。省空间，有层次。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;top:60px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c" style="opacity:.45;transform:translateY(-6px) scale(.96);">好的老板，轮胎到了叫我。</div>
+        <div class="c sel" style="transform:translateY(-10px);">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H7 · 左右分栏</div>
+    <div class="desc">宽屏时左输入右候选。折叠展开好用。</div>
+    <div class="phone"><div class="screen" style="height:300px;">
+      <div class="panel glass" style="left:6px;right:6px;top:50px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div style="display:flex;gap:6px;">
+          <div style="flex:1;">
+            <div class="in">粘贴文字…</div>
+            <div class="b bp" style="margin-bottom:4px;">替我说</div>
+            <div class="b">截图</div>
+          </div>
+          <div style="flex:1.4;">
+            <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span></div>
+            <div class="c">好的老板，轮胎到了叫我。<span class="ci">插入</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H8 · 极简抽屉</div>
+    <div class="desc">只留输入加一个按钮，候选收进二级。最省画面。</div>
+    <div class="phone"><div class="screen">
+      <div class="panel glass" style="left:8px;right:8px;bottom:24px;border-radius:18px;">
+        <div class="hdr"><b>嘴替</b><span class="st">● 8080</span><span class="x">×</span></div>
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b bp">替我说</div><div class="b">截图</div></div>
+        <div class="c sel" style="font-size:9px;">已选：收到，灯没看到就行。点展开改。</div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H9 · 浮岛</div>
+    <div class="desc">平时是一个小浮岛，点开才展开全面板。不打扰。</div>
+    <div class="phone"><div class="screen">
+      <div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);top:200px;border-radius:20px;padding:8px 14px;display:flex;gap:8px;align-items:center;">
+        <span style="font-size:11px;color:#fff;">嘴替</span>
+        <span style="font-size:10px;color:rgba(255,255,255,.6);">点开问我</span>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+
+  <div class="col"><div class="tag">H10 · 工具栏+抽屉</div>
+    <div class="desc">顶部细工具栏常驻，面板是抽屉。工具栏永远在，内容沉底。</div>
+    <div class="phone"><div class="screen">
+      <div class="glass" style="position:absolute;left:8px;right:8px;top:14px;border-radius:14px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:#fff;">嘴替</span>
+        <span style="font-size:9px;color:#7ee2a8;">● 8080</span>
+      </div>
+      <div class="panel glass" style="left:8px;right:8px;bottom:24px;border-radius:18px;">
+        <div class="in">粘贴文字或输入问题…</div>
+        <div class="row"><div class="b">截图</div><div class="b">最新截图</div><div class="b bp">替我说</div></div>
+        <div class="c sel">收到，灯没看到就行。<span class="ci">复制</span><span class="ci">插入</span></div>
+      </div>
+      <div class="ball">替</div>
+    </div></div>
+  </div>
+</div>
+</body>
+</html>
