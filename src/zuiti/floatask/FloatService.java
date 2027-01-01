@@ -267,6 +267,9 @@ public class FloatService extends Service {
                 PixelFormat.TRANSLUCENT);
         backdropView = backdrop;
         wm.addView(backdropView, bdLp);
+        if (ballView != null) {
+            try { wm.removeView(ballView); wm.addView(ballView, ballParams); } catch (Exception ignored) {}
+        }
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
