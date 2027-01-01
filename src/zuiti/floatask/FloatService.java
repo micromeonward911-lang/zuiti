@@ -275,10 +275,10 @@ public class FloatService extends Service {
         panel.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
         panelBg.setColor(Color.rgb(24, 24, 30));
-        panelBg.setCornerRadius(dp(24));
+        panelBg.setCornerRadius(dp(18));
         panelBg.setStroke(dp(1), Color.argb(60, 255, 255, 255));
         panel.setBackground(panelBg);
-        panel.setPadding(dp(16), dp(16), dp(16), dp(16));
+        panel.setPadding(dp(12), dp(12), dp(12), dp(12));
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -324,10 +324,10 @@ public class FloatService extends Service {
         questionEdit.setHintTextColor(Color.argb(140, 255, 255, 255));
         android.graphics.drawable.GradientDrawable inputBg = new android.graphics.drawable.GradientDrawable();
         inputBg.setColor(Color.rgb(38, 38, 46));
-        inputBg.setCornerRadius(dp(14));
+        inputBg.setCornerRadius(dp(10));
         inputBg.setStroke(dp(1), Color.argb(40, 255, 255, 255));
         questionEdit.setBackground(inputBg);
-        questionEdit.setPadding(dp(12), dp(10), dp(12), dp(10));
+        questionEdit.setPadding(dp(10), dp(8), dp(10), dp(8));
         questionEdit.setMinLines(2);
         questionEdit.setMaxLines(3);
         left.addView(questionEdit);
@@ -349,7 +349,7 @@ public class FloatService extends Service {
             }
         });
         previewView.setClipToOutline(true);
-        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(120), dp(80));
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(dp(100), dp(66));
         pvLp.topMargin = dp(8);
         previewView.setLayoutParams(pvLp);
         thumbRow.addView(previewView);
@@ -384,8 +384,8 @@ public class FloatService extends Service {
         svInner.addView(candidateBox);
         resultView = new TextView(this);
         resultView.setTextColor(Color.WHITE);
-        resultView.setTextSize(14);
-        resultView.setPadding(dp(12), dp(12), dp(12), dp(12));
+        resultView.setTextSize(13);
+        resultView.setPadding(dp(10), dp(10), dp(10), dp(10));
         if (lastAnswer.isEmpty()) {
             resultView.setText("答案会显示在这里。先粘贴文字或截个图，再点替我说。");
             resultView.setTextColor(Color.argb(140, 255, 255, 255));
@@ -430,7 +430,7 @@ public class FloatService extends Service {
         Button b = new Button(this);
         b.setText(text);
         b.setTextColor(Color.WHITE);
-        b.setTextSize(13);
+        b.setTextSize(12);
         b.setAllCaps(false);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         if (primary) {
@@ -440,9 +440,9 @@ public class FloatService extends Service {
             bg.setColor(Color.rgb(38, 38, 46));
             bg.setStroke(dp(1), Color.argb(50, 255, 255, 255));
         }
-        bg.setCornerRadius(dp(12));
+        bg.setCornerRadius(dp(10));
         b.setBackground(bg);
-        b.setPadding(dp(4), dp(10), dp(4), dp(10));
+        b.setPadding(dp(4), dp(7), dp(4), dp(7));
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         lp.topMargin = dp(8);
@@ -750,13 +750,13 @@ public class FloatService extends Service {
             android.graphics.drawable.GradientDrawable rowBg = new android.graphics.drawable.GradientDrawable();
             rowBg.setColor(i == selectedCandidate
                     ? Color.rgb(56, 130, 246) : Color.rgb(32, 32, 40));
-            rowBg.setCornerRadius(dp(12));
+            rowBg.setCornerRadius(dp(10));
             row.setBackground(rowBg);
             TextView tv = new TextView(this);
             tv.setText((i + 1) + ". " + candidates.get(i));
             tv.setTextColor(i == selectedCandidate ? Color.WHITE : Color.argb(180, 255, 255, 255));
-            tv.setTextSize(14);
-            tv.setPadding(dp(12), dp(10), dp(4), dp(10));
+            tv.setTextSize(13);
+            tv.setPadding(dp(10), dp(8), dp(4), dp(8));
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             row.addView(iconButton(row, "复制", v -> {
                 getSystemService(ClipboardManager.class)
@@ -779,9 +779,9 @@ public class FloatService extends Service {
             }));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(6);
-            lp.leftMargin = dp(8);
-            lp.rightMargin = dp(8);
+            lp.topMargin = dp(5);
+            lp.leftMargin = dp(6);
+            lp.rightMargin = dp(6);
             row.setLayoutParams(lp);
             row.setOnClickListener(v -> {
                 selectedCandidate = idx;
@@ -796,12 +796,10 @@ public class FloatService extends Service {
         Button b = new Button(this);
         b.setText(text);
         b.setTextColor(Color.argb(220, 255, 255, 255));
-        b.setTextSize(11);
+        b.setTextSize(10);
         b.setAllCaps(false);
         b.setBackground(null);
         b.setOnClickListener(l);
-        parent.addView(b, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return b;
     }
 
