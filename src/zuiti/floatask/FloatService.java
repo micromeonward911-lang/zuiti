@@ -560,6 +560,12 @@ public class FloatService extends Service {
         panelView = panel;
         wm.addView(panelView, panelParams);
         showCandidates();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            questionEdit.clearFocus();
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(panelView.getWindowToken(), 0);
+        }, 120);
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> pickLatestScreenshot(true), 300);
     }
