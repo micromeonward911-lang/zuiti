@@ -77,6 +77,8 @@ public class FloatService extends Service {
     private ScrollView toneScroll;
     private TextView toneSummary, toneArrow;
     private TextView statusView;
+    private TextView aiNoteView;
+    private String lastAnalysis = "";
     private ScrollView candidateSv;
     private int candSvFixedH;
     private TextView fireLabelView, fireTicksView;
@@ -432,6 +434,26 @@ public class FloatService extends Service {
         }
         body.addView(right);
 
+        // 🤖 AI意图分析气泡（替我说之后显示：对方什么意思、这球怎么接）
+        aiNoteView = new TextView(this);
+        aiNoteView.setTextSize(10.5f);
+        aiNoteView.setTextColor(Theme.subText(this));
+        aiNoteView.setPadding(dp(9), dp(6), dp(9), dp(6));
+        android.graphics.drawable.GradientDrawable anBg = new android.graphics.drawable.GradientDrawable();
+        anBg.setColor(Theme.fieldBg(this));
+        anBg.setCornerRadius(dp(10));
+        aiNoteView.setBackground(anBg);
+        lastAnalysis = getSharedPreferences(Config.PREFS, MODE_PRIVATE)
+                .getString("last_analysis", "");
+        if (lastAnalysis.isEmpty()) {
+            aiNoteView.setVisibility(View.GONE);
+        } else {
+            aiNoteView.setText("🤖 " + lastAnalysis);
+            aiNoteView.setVisibility(View.VISIBLE);
+        }
+        right.addView(aiNoteView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(Theme.panelBg(this));
         LinearLayout svInner = new LinearLayout(this);
@@ -493,6 +515,7 @@ public class FloatService extends Service {
         wm.addView(panelView, panelParams);
         showCandidates();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (panelView == null) return;
             questionEdit.clearFocus();
             android.view.inputmethod.InputMethodManager imm =
                     (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -815,7 +838,8 @@ public class FloatService extends Service {
                     + CopilotTone.byKey(CopilotTone.sceneKey(this)).levels[CopilotTone.level(this)]);
         }
         String sys = CopilotTone.systemPrompt(this);
-        String suffix = "\n生成3条候选回复，每条单独一行，不要编号不要多余解释。";
+        String suffix = "\n先输出一行意图分析：以「识别：」开头，25字内说清对方这句话是什么意思、带什么情绪、这球该怎么接。"
+                + "\n然后再输出3条候选回复，每条单独一行，不要编号不要多余解释。";
         if (lastImageBase64 != null) {
             resultView.setText("回答中…");
             ApiClient.get().askImage(this, sys, q + suffix, lastImageBase64, new ApiClient.Callback() {
@@ -835,9 +859,29 @@ public class FloatService extends Service {
 
     private void onCandidates(String text) {
         candidates.clear();
+        java.util.List<String> raw = new java.util.ArrayList<>();
         for (String line : text.split("\n")) {
             String s = line.trim();
-            if (s.isEmpty()) continue;
+            if (!s.isEmpty()) raw.add(s);
+        }
+        // 第一行 = 意图分析（模型按prompt以「识别：」开头）
+        String analysis = "";
+        if (!raw.isEmpty() && (raw.get(0).startsWith("识别") || raw.get(0).startsWith("🤖"))) {
+            analysis = raw.get(0).replaceFirst("^(🤖|识别)\\s*[:：]?\\s*", "");
+            raw.remove(0);
+        }
+        lastAnalysis = analysis;
+        getSharedPreferences(Config.PREFS, MODE_PRIVATE).edit()
+                .putString("last_analysis", analysis).apply();
+        if (aiNoteView != null) {
+            if (analysis.isEmpty()) {
+                aiNoteView.setVisibility(View.GONE);
+            } else {
+                aiNoteView.setText("🤖 " + analysis);
+                aiNoteView.setVisibility(View.VISIBLE);
+            }
+        }
+        for (String s : raw) {
             s = s.replaceFirst("^[0-9１２３一二三]+[、\\.\\)）]\\s*", "");
             candidates.add(s);
             if (candidates.size() >= 3) break;
