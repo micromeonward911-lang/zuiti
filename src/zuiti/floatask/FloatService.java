@@ -835,6 +835,9 @@ public class FloatService extends Service {
         chipParams.y = dp(120);
         chipView = chip;
         wm.addView(chipView, chipParams);
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (chipView != null) remove(chipView);
+        }, 4000);
     }
 
     private void remove(View v) {
