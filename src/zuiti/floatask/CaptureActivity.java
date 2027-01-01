@@ -1,4 +1,4 @@
-package com.zuiti.floatask;
+package zuiti.floatask;
 
 import android.app.Activity;
 import android.content.Context;

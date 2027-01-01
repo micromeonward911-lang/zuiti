@@ -1,4 +1,4 @@
-package com.zuiti.floatask;
+package zuiti.floatask;
 
 import android.accessibilityservice.AccessibilityService;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -135,7 +135,7 @@ public class FloatAccessibilityService extends AccessibilityService {
             AccessibilityNodeInfo root = win.getRoot();
             if (root == null) continue;
             String pkg = String.valueOf(root.getPackageName());
-            if ("com.zuiti.floatask".equals(pkg)) continue;
+            if ("zuiti.floatask".equals(pkg)) continue;
             android.graphics.Rect bounds = new android.graphics.Rect();
             root.getBoundsInScreen(bounds);
             root.recycle();
@@ -161,7 +161,7 @@ public class FloatAccessibilityService extends AccessibilityService {
             String pkg = String.valueOf(root.getPackageName());
             int childCount = root.getChildCount();
             android.util.Log.i("FloatAsk", "insert win: pkg=" + pkg + " children=" + childCount);
-            if ("com.zuiti.floatask".equals(pkg)) continue;
+            if ("zuiti.floatask".equals(pkg)) continue;
             AccessibilityNodeInfo target = findEditable(root);
             if (target != null) {
                 target.performAction(AccessibilityNodeInfo.ACTION_FOCUS);

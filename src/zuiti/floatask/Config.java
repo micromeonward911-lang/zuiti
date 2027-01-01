@@ -1,4 +1,4 @@
-package com.zuiti.floatask;
+package zuiti.floatask;
 
 import android.content.Context;
 import android.content.SharedPreferences;
