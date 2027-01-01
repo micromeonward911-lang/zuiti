@@ -184,11 +184,27 @@ public class FloatService extends Service {
     private void showBall() {
         android.widget.FrameLayout ballWrap = new android.widget.FrameLayout(this);
         android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable();
-        glass.setColor(Color.argb(158, 22, 26, 34));
+        glass.setColor(Color.argb(110, 22, 26, 34));
         glass.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         glass.setStroke(dp(2), Color.rgb(255, 106, 0));
         ballWrap.setBackground(glass);
         ballWrap.setElevation(dp(6));
+        View frost = new View(this);
+        android.graphics.drawable.GradientDrawable highlight = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.argb(70, 255, 255, 255), Color.argb(0, 255, 255, 255)});
+        highlight.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        frost.setBackground(highlight);
+        frost.setClipToOutline(true);
+        frost.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), view.getWidth() / 2);
+            }
+        });
+        ballWrap.addView(frost, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
         android.widget.ImageView ballImg = new android.widget.ImageView(this);
         ballImg.setImageResource(R.drawable.zuiti_logo);
         ballImg.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
